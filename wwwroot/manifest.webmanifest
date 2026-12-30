@@ -1,0 +1,2 @@
+{ "name": "Come Along", "short_name": "Come Along", "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#4a1a3f", "lang": "en-GB",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

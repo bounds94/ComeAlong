@@ -1,0 +1,49 @@
+{
+  "id": "sheffield",
+  "name": "Sheffield",
+  "daysAhead": 35,
+  "sources": [
+    {
+      "id": "ageuk-pages", "name": "Age UK Sheffield", "type": "page-watch", "family": "ageuk", "core": true,
+      "url": "https://www.ageuk.org.uk/sheffield/our-services/dementia-cafes/",
+      "watch": [
+        { "find": "Dore Rosemary", "title": "Dore Rosemary Memory Café", "venue": "Dore Methodist Church Hall", "address": "Savage Lane, Dore, Sheffield S17", "phone": "07825 597948", "price": "free", "priceText": "Free. Small donations welcome", "summary": "Tea, coffee, cake and activities for people with memory loss or mild to moderate dementia, and their carers. Please ring first to say you are coming." },
+        { "find": "Bents Green Dementia", "title": "Bents Green Rosemary Memory Café", "venue": "Bents Green Methodist Church", "address": "Ringinglow Road, Sheffield S11 7PU", "phone": "07384 833594", "price": "free", "priceText": "Free. Small donations welcome", "summary": "Tea, coffee, cake and activities for people with memory loss or mild to moderate dementia, and their carers. Please ring first to say you are coming." }
+      ]
+    },
+    {
+      "id": "ageuk-coffee", "name": "Age UK Sheffield", "type": "page-watch", "family": "ageuk", "core": true,
+      "url": "https://www.ageuk.org.uk/sheffield/activities-and-events/coffee/",
+      "watch": [
+        { "find": "Fulwood Scout Hut", "title": "Fulwood coffee and games morning", "venue": "Fulwood Scout Hut", "address": "551 Fulwood Road, Sheffield S10 3QH", "phone": "07825 597948", "price": "paid", "priceText": "£2", "summary": "Dementia friendly. Scrabble, Rummikub, drinks, cake and conversation. New members welcome." }
+      ]
+    },
+    { "id": "ageuk-timetable", "name": "Age UK Sheffield timetable", "type": "timetable-rows", "family": "ageuk", "core": true, "url": "https://www.ageuk.org.uk/sheffield/activities-and-events/pkw/pkw-timetable" },
+    { "id": "ageuk-welcome", "name": "Age UK Sheffield Welcome Places", "type": "weekday-columns", "family": "ageuk", "core": true, "price": "free", "url": "https://www.ageuk.org.uk/sheffield/activities-and-events/welcome-places/" },
+    {
+      "id": "srsb", "name": "Sheffield Royal Society for the Blind", "type": "srsb", "core": true, "note": "Listed as an event for the charity's clients. If you are new, please contact them before you go.", "phone": "0114 272 2757",
+      "url": "https://www.srsb.org.uk/client-events.aspx",
+      "accessLabels": [ "For blind and partially sighted people" ],
+      "venues": [
+        { "match": "at SRSB", "name": "SRSB, Mappin Street", "address": "5 Mappin Street, Sheffield S1 4DT" },
+        { "match": "RSS in Rotherham", "name": "Rotherham Sight & Sound", "address": "Rotherham" }
+      ]
+    },
+    {
+      "id": "theatres", "enabled": false, "name": "Sheffield Theatres accessible performances", "type": "sheffield-theatres", "core": true, "phone": "0114 249 6000", "price": "paid",
+      "url": "https://www.sheffieldtheatres.co.uk/whats-on/access",
+      "venues": [
+        {
+          "match": "", "name": "Sheffield Theatres", "address": "55 Norfolk Street, Sheffield S1 1DA",
+          "access": {
+            "wheelchair": { "status": "yes", "why": "The theatre says all its venues have level access, ramps, lifts and accessible toilets." },
+            "walking": { "status": "yes", "why": "The theatre says it has level access and lifts." },
+            "hearing": { "status": "yes", "why": "The theatre lends free headsets and neck loops." }
+          }
+        }
+      ]
+    },
+    { "id": "disability-sheffield", "name": "Disability Sheffield", "type": "sitemap-jsonld", "core": true, "maxPages": 10, "url": "https://disabilitysheffield.org.uk/ajde_events-sitemap.xml" },
+    { "id": "sheff-events", "name": "Sheffield Events", "type": "sheff-events-api", "url": "https://sheff.events/api/events" }
+  ]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come Along</title>
+<meta name="description" content="Friendly local events for older and disabled people, with honest access information.">
+<meta name="theme-color" content="#4a1a3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the events</a>
+<header>
+  <div class="wrap">
+    <p class="brand">Come Along <span id="place"></span></p>
+    <nav aria-label="Main">
+      <button data-view="week">This week</button>
+      <button data-view="find">Find events</button>
+      <button data-view="calendar">Calendar</button>
+      <button data-view="profile">My profile</button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<div id="status" role="status" aria-live="polite"></div>
+<footer class="wrap" id="foot"></footer>
+<noscript><p class="wrap">Come Along needs JavaScript switched on to show events.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

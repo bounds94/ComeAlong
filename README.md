@@ -1,0 +1,19 @@
+# Come Along
+
+Real local events for older and disabled people, starting with Sheffield. Double-click `Start Come Along.cmd`, or run `dotnet run -c Release --urls http://localhost:5210`. Rule checks: `dotnet run -- --selftest`.
+
+## How it works
+- Listings are gathered at start-up and every 12 hours, and saved in `data/`. If one site fails, its last good listings are kept and the page says so.
+- Each event gets a rating per need: **Yes** (the organiser says so), **Probably** (judged from the type of activity), **Ask first** (nothing published) or **Not suited**. The rules are in `AccessRules.cs`.
+- Profiles and saved events stay in the visitor's browser. The server never receives them.
+
+## Adding a town
+Copy `regions/sheffield.json`, change the id, name and sources. `sitemap-jsonld` works on any site that publishes schema.org events. `page-watch` reads a schedule from one sentence. A new page layout needs a new reader in `Sources.cs`.
+
+## Switched off
+Sheffield Theatres (`"enabled": false`) refuses automated requests. Ask them for permission or a feed before turning it on.
+
+## Before putting it online
+- Ask each organiser if they are happy to be listed, and agree how they can correct or remove an entry. Some phone numbers belong to volunteers.
+- Host it over HTTPS. Alerts when the app is closed need a push or email service, which is not built.
+- Test it with older and disabled people, including screen reader users.
