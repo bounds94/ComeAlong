@@ -257,13 +257,14 @@ function remind() {
   save("reminded", done.slice(-50));
 }
 async function getData() {
-  const r = await fetch("/api/events?region=" + encodeURIComponent(me.region));
+  const r = await fetch("data/" + encodeURIComponent(me.region) + ".json", { cache: "no-cache" });
   if (r.status === 503) return false; if (!r.ok) throw Error("The events could not be loaded.");
-  data = await r.json(); return true;
+  data = await r.json();
+  data.today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return true;
 }
 async function poll() {
   try {
-    const was = data.updated; await getData(); remind(); if (data.updated === was) return;
+    const was = data.updated, day = data.today; await getData(); remind(); if (data.today !== day && view === "week") draw(); if (data.updated === was) return;
     seen(); if (fresh.length) notify(fresh.length === 1 ? "A new event suits you" : `${fresh.length} new events suit you`, fresh.slice(0, 3).map(e => e.title).join(", "));
     if (view === "week") draw();
   } catch { /* offline: keep showing what we have and try again next time */ }
@@ -290,7 +291,7 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
   looks();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
-    regions = await (await fetch("/api/regions")).json();
+    regions = await (await fetch("data/regions.json")).json();
     if (!regions.some(r => r.id === me.region)) me.region = regions[0].id;
     while (!await getData()) { main.textContent = "Gathering events for the first time. This takes about a minute."; await new Promise(r => setTimeout(r, 3000)); }
     seen(); remind(); draw(); setInterval(poll, 15 * 60 * 1000);

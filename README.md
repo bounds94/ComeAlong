@@ -8,6 +8,9 @@ Real local events for older and disabled people, starting with Sheffield. Double
 - Map pins come from published coordinates, then postcodes (postcodes.io), then venue names (OpenStreetMap). Answers are kept in `data/places.json`. Venues that cannot be placed stay in the list only. Map pictures load from OpenStreetMap, whose free server is only for light use, so choose a paid tile service before a public launch.
 - Profiles and saved events stay in the visitor's browser. The server never receives them.
 
+## Publishing
+GitHub gathers the events and publishes the site twice a day (`.github/workflows/site.yml`). In the repository, set Settings, Pages, Source to **GitHub Actions**. `dotnet run -- --export site` makes the same folder on a PC. GitHub pauses the timer after 60 days with no changes to the repository.
+
 ## Adding a town
 Copy `regions/sheffield.json`, change the id, name and sources. `sitemap-jsonld` works on any site that publishes schema.org events. `page-watch` reads a schedule from one sentence. A new page layout needs a new reader in `Sources.cs`.
 

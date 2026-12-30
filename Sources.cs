@@ -126,14 +126,14 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
             var title = Tidy(bold.Length > 3 ? bold : about[0]);
             var summary = string.Join(" ", about);
             if (title.Length > 3 && summary.StartsWith(title, StringComparison.OrdinalIgnoreCase)) summary = summary[title.Length..];
-            // Contact names and personal emails are left out on purpose. The phone number and the source link are enough.
-            var phones = Phones(cells[2]);
+            // Contact names and personal emails and mobiles are left out on purpose. Office numbers and the source link are enough.
+            var phones = Phones(cells[2]).Where(p => !p.StartsWith("07")).ToList();
             var parts = Split(where); var single = parts.Count == 1;
             foreach (var (venue, timing, note) in parts)
             {
                 var ev = new Event
                 {
-                    Title = title, Summary = Short(Tidy($"{Tidy(summary)}. {note}")), Venue = Tidy(venue), Address = Tidy(venue), Phone = phones.Count == 1 || (single && phones.Count > 0) ? phones[0] : "", Url = s.Url,
+                    Title = title, Summary = Short(Tidy($"{Tidy(summary)}. {Regex.Replace(note, @"Contact \w+ for", "Contact the organiser for")}")), Venue = Tidy(venue), Address = Tidy(venue), Phone = phones.Count == 1 || (single && phones.Count > 0) ? phones[0] : "", Url = s.Url,
                     Kind = "community", Pattern = Tidy(timing), PriceText = Regex.Match(string.Join(" ", Lines(cells[2])), @"£\d+[^,.]*(, £\d+[^,.]*)?").Value
                 };
                 if (ev.PriceText.Length > 0) ev.Price = "paid";

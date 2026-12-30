@@ -19,6 +19,8 @@ builder.Services.AddHostedService<Refresher>();
 builder.Services.AddResponseCompression();
 
 var app = builder.Build();
+if (args.SkipWhile(a => a != "--export").Skip(1).FirstOrDefault() is { } folder)
+    return await StaticSite.Export(folder, app.Services.GetRequiredService<EventStore>(), app.Environment.ContentRootPath);
 app.UseResponseCompression();
 app.Use((ctx, next) =>
 {
@@ -32,9 +34,8 @@ app.Use((ctx, next) =>
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/api/regions", (EventStore s) => s.Regions.Select(r => new { r.Id, r.Name }));
-app.MapGet("/api/events", (string region, EventStore s) => s.Get(region) is { } snap
-    ? Results.Ok(new { today = EventStore.Today.ToString("yyyy-MM-dd"), snap.Region, snap.RegionName, snap.Updated, snap.Events, snap.Groups, snap.Sources })
+app.MapGet("/data/regions.json", (EventStore s) => s.Regions.Select(r => new { r.Id, r.Name }));
+app.MapGet("/data/{region}.json", (string region, EventStore s) => s.Get(region) is { } snap ? Results.Ok(snap)
     : s.Regions.Any(r => r.Id == region) ? Results.StatusCode(503) : Results.NotFound());
 // At most one real fetch every 10 minutes, however often this is pressed.
 app.MapPost("/api/refresh", async (string region, EventStore s, CancellationToken ct) =>
