@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace ComeAlong;
 
 /// Gathers every source for a region, cleans the results up and keeps the last good copy on disk.
-public class EventStore(Sources sources, IWebHostEnvironment env, ILogger<EventStore> log)
+public class EventStore(Sources sources, Geocoder places, IWebHostEnvironment env, ILogger<EventStore> log)
 {
     static readonly JsonSerializerOptions J = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     readonly SemaphoreSlim gate = new(1, 1);
@@ -65,14 +65,23 @@ public class EventStore(Sources sources, IWebHostEnvironment env, ILogger<EventS
                     .OrderBy(e => e.Date).ThenBy(e => e.Start ?? "99").ThenBy(e => e.Title).ToList(),
                 Groups = merged.Where(e => e.Date == null).OrderBy(e => e.Title).ToList()
             };
-            Directory.CreateDirectory(Path.GetDirectoryName(FileFor(region.Id))!);
-            var tmp = FileFor(region.Id) + ".tmp";
-            await File.WriteAllTextAsync(tmp, JsonSerializer.Serialize(snap, J), ct);
-            File.Move(tmp, FileFor(region.Id), true);
-            lock (cache) cache[region.Id] = snap;
+            // Show the events straight away, then add map positions, which can take a minute the first time.
+            await Save(snap, ct);
+            if (await places.Locate([.. snap.Events, .. snap.Groups], region.Box, ct)) { snap.Updated = DateTimeOffset.UtcNow; await Save(snap, ct); }
             return snap;
         }
         finally { gate.Release(); }
+    }
+
+    async Task Save(Snapshot snap, CancellationToken ct)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FileFor(snap.Region))!);
+        var tmp = FileFor(snap.Region) + ".tmp";
+        await File.WriteAllTextAsync(tmp, JsonSerializer.Serialize(snap, J), ct);
+        File.Move(tmp, FileFor(snap.Region), true);
+        // Hand visitors a finished copy, never one that is still being added to.
+        var copy = JsonSerializer.Deserialize<Snapshot>(JsonSerializer.Serialize(snap, J), J)!;
+        lock (cache) cache[snap.Region] = copy;
     }
 
     static readonly Regex CoreRx = new(@"over[- ]?(50|55|60|65)|aged (45|50|55|60|65)\+|older (people|adults)|\bseniors?\b|retire|pension|dementia|memory caf|coffee morning|tea dance|lunch club|knit|natter|chair[- ]based|gentle (exercise|walk|yoga|movement)|tai chi|walking (football|netball|cricket)|\brelaxed\b|captioned|audio descri|\bBSL\b|sign language|wheelchair|disab(led|ility)|community hub|warm space|craft|choir|friendship|parkinson|stroke|carers|wellbeing|physiotherapy", RegexOptions.IgnoreCase);

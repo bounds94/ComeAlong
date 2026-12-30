@@ -2,6 +2,7 @@
   "id": "sheffield",
   "name": "Sheffield",
   "daysAhead": 35,
+  "box": [-1.80, 53.50, -1.25, 53.25],
   "sources": [
     {
       "id": "ageuk-pages", "name": "Age UK Sheffield", "type": "page-watch", "family": "ageuk", "core": true,

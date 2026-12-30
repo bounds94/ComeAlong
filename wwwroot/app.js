@@ -13,7 +13,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { say("Your browser would not save that."); } };
 let me = { ...DEFAULT, ...load("me", {}) }, going = load("going", {}), data = null, regions = [];
 let view = "week", fresh = [], picked = null, month = null, shown = 20;
-let find = { q: "", day: "", price: "", need: "profile" };
+let find = { q: "", when: "", day: "", price: "", need: "profile" }, asMap = false, mapAt = null, map = null;
 const main = document.getElementById("main");
 
 function h(tag, props, ...kids) {
@@ -75,9 +75,10 @@ function card(e, opts = {}) {
     h("p", { className: "meta" }, e.online ? "Online" : place || "See the organiser's page for where"),
     h("p", { className: "meta" }, h("b", null, e.price === "free" ? (e.priceText || "Free") : e.priceText || "Price not listed")),
     e.summary && h("p", null, e.summary), !e.date && e.pattern && h("p", null, "When: " + e.pattern),
+    opts.more ? h("p", { className: "meta" }, `Also on ${opts.more} more ${opts.more === 1 ? "date" : "dates"}`) : null,
     e.checkNote && h("p", { className: "note" }, e.checkNote),
-    me.needs.length ? access(needs) : null,
-    h("details", null, h("summary", null, me.needs.length ? "Other access information" : "Who is this suitable for?"), access(me.needs.length ? others : needs),
+    me.needs.length ? h("div", { className: "chips" }, needs.map(n => h("span", { className: "tag " + (e.access[n]?.status || "ask") }, `${NEEDS[n][1]}: ${WORDS[e.access[n]?.status || "ask"].toLowerCase()}`))) : null,
+    h("details", null, h("summary", null, "Access details"), access(me.needs.length ? [...needs, ...others] : needs),
       h("p", null, "“Yes” comes from the organiser. “Probably” is our guess from the type of event. Please check before you travel.")),
     h("div", { className: "row" },
       e.date && h("button", { className: on ? "" : "main", onclick: () => toggle(e) }, on ? "I can't go now" : "I'd like to go"),
@@ -90,7 +91,10 @@ function card(e, opts = {}) {
 }
 function toggle(e) {
   if (going[e.id]) { delete going[e.id]; say("Removed from your calendar."); } else { going[e.id] = e; say(`Added to your calendar: ${e.title}, ${longDay(e.date)}.` + (e.checkNote ? " Remember to check it is on." : "")); }
-  save("going", going); const y = scrollY; draw(); scrollTo(0, y);
+  save("going", going); const y = scrollY, open = document.getElementById("map") ? picks : []; draw();
+  // Keep the same venue open beside the map.
+  if (open.length) { const same = places(mapEvents).filter(p => open.some(o => o.lat === p.lat && o.lng === p.lng)); if (same.length) pickPlace(same); }
+  scrollTo({ top: y, behavior: "instant" });
 }
 const plain = e => `${e.title}. ${e.date ? longDay(e.date) + ". " + times(e) : e.pattern || ""}. ${e.online ? "Online" : [e.venue, e.address].filter(Boolean).join(", ")}. ${e.priceText || (e.price === "free" ? "Free" : "Price not listed")}.`;
 async function invite(e) {
@@ -142,23 +146,57 @@ function pick(id, label, value, opts, change) {
 function findList() {
   const words = find.q.toLowerCase().split(/\s+/).filter(Boolean), needs = find.need === "profile" ? me.needs : find.need ? [find.need] : [];
   const ok = e => (find.need === "profile" ? matches(e) : (me.wide || e.core) && !over(e) && fits(e, needs)) && (!find.price || e.price === find.price) && words.every(w => `${e.title} ${e.summary} ${e.venue} ${e.address} ${e.kind}`.toLowerCase().includes(w));
-  return { dated: data.events.filter(e => ok(e) && (!find.day || String(D(e.date).getUTCDay()) === find.day)), groups: data.groups.filter(ok) };
+  const until = find.when === "today" ? data.today : find.when === "week" ? add(data.today, 6) : "9999";
+  return { dated: data.events.filter(e => ok(e) && e.date <= until && (!find.day || String(D(e.date).getUTCDay()) === find.day)), groups: data.groups.filter(ok) };
 }
 function results() {
-  const { dated, groups } = findList();
-  return [h("p", { role: "status" }, h("b", null, `${dated.length} ${dated.length === 1 ? "event" : "events"} found`)), byDay(dated.slice(0, shown)),
+  const { dated, groups } = findList(), n = dated.length;
+  const flip = v => () => { if (asMap === v) return; asMap = v; refreshFind(); document.querySelector(".switch [aria-pressed=true]").focus(); };
+  const bar = h("div", { className: "bar" }, h("p", { role: "status" }, h("b", null, `${n} ${n === 1 ? "event" : "events"}`)),
+    h("div", { className: "switch", role: "group", "aria-label": "Show events as" }, h("button", { "aria-pressed": String(!asMap), onclick: flip(false) }, "List"), h("button", { "aria-pressed": String(asMap), onclick: flip(true) }, "Map")));
+  if (asMap) return [bar, mapView(dated)];
+  return [bar, byDay(dated.slice(0, shown)),
     dated.length > shown ? h("div", { className: "row" }, h("button", { className: "main", onclick: () => { shown += 20; refreshFind(); } }, "Show more events")) : null,
     groups.length ? [h("h2", null, "Regular groups to ask about"), h("p", null, "These are real groups, but they do not publish their dates."), groups.map(e => card(e))] : null];
 }
-function refreshFind() { document.getElementById("results").replaceChildren(...results().flat(9).filter(Boolean)); }
+function refreshFind() { document.getElementById("results").replaceChildren(...results().flat(9).filter(Boolean));  startMap(); }
 function finder() {
   const set = k => v => { find[k] = v; shown = 20; refreshFind(); };
   return [h("h1", null, "Find events"), h("div", { className: "box filters" },
     h("div", null, h("label", { for: "q" }, "Search, for example coffee or music"), h("input", { id: "q", type: "search", value: find.q, oninput: e => set("q")(e.target.value) })),
+    pick("fwhen", "When", find.when, [["", "Next five weeks"], ["today", "Today"], ["week", "Next 7 days"]], set("when")),
     pick("fday", "Day", find.day, [["", "Any day"], ...[1, 2, 3, 4, 5, 6, 0].map(d => [String(d), DAYS[d]])], set("day")),
     pick("fprice", "Cost", find.price, [["", "Free and paid"], ["free", "Free only"], ["paid", "Paid only"]], set("price")),
     pick("fneed", "Suitable for", find.need, [["profile", "My profile"], ["", "Show everything"], ...Object.entries(NEEDS).map(([k, v]) => [k, v[1]])], set("need"))),
     h("div", { id: "results" }, results())];
+}
+// ---------- Map ----------
+let mapEvents = [], picks = [];
+function places(list) {
+  const by = new Map();
+  for (const e of list) { if (e.lat == null) continue; const k = e.lat.toFixed(4) + e.lng.toFixed(4); if (!by.has(k)) by.set(k, { lat: e.lat, lng: e.lng, name: e.venue || e.address || e.title, events: [] }); by.get(k).events.push(e); }
+  // A weekly group is one thing to go to, not five, so count each title once per venue.
+  return [...by.values()].map(p => ({ ...p, count: new Set(p.events.map(e => e.title)).size, mine: p.events.some(e => going[e.id]) }));
+}
+function mapView(list) {
+  mapEvents = list; picks = []; const lost = new Set(list.filter(e => e.lat == null).map(e => e.title)).size;
+  const btn = (label, text, act) => h("button", { type: "button", "aria-label": label, onclick: () => map && act() }, text);
+  return [h("div", { className: "mapwrap" }, h("div", { id: "map", className: "map", tabindex: "0", role: "group", "aria-label": "Map of events. Arrow keys move it, plus and minus zoom. The list has the same events." },
+      h("div", { className: "mapctl" }, btn("Zoom in", "+", () => map.zoom(1)), btn("Zoom out", "−", () => map.zoom(-1))),
+      h("button", { type: "button", className: "mapctl mapall", onclick: () => map?.all() }, "Show all"),
+      h("div", { className: "credit" }, "© ", h("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener noreferrer" }, "OpenStreetMap"))),
+    h("div", { id: "side", className: "side", "aria-live": "polite" }, h("p", { className: "box" }, "Choose a pin to see what is on there. The number shows how many different events there are."))),
+    lost ? h("p", { className: "meta" }, `${lost} ${lost === 1 ? "event is" : "events are"} online or have no exact address, so ${lost === 1 ? "it is" : "they are"} only in the list.`) : null];
+}
+function pickPlace(chosen) {
+  picks = chosen;
+  const out = chosen.flatMap(p => { const by = new Map(); for (const e of p.events) by.set(e.title, [...(by.get(e.title) || []), e]); return [h("h2", null, p.name), p.events[0].pinByName ? h("p", { className: "meta" }, "Pin placed using the venue name. Please check the address.") : null, [...by.values()].map(l => card(l[0], { day: true, more: l.length - 1 }))]; });
+  const side = document.getElementById("side"); side.replaceChildren(...out.flat(9).filter(Boolean)); side.scrollTop = 0;
+  if (side.getBoundingClientRect().top > innerHeight * .75) side.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function startMap() {
+  const el = document.getElementById("map"); if (!el) { map = null; return; }
+  map = makeMap(el, places(mapEvents), mapAt, pickPlace, at => mapAt = at); map.start();
 }
 function calendar() {
   month ??= data.today.slice(0, 7); picked ??= data.today;
@@ -236,6 +274,7 @@ function looks() { document.documentElement.dataset.size = me.size; document.doc
 function draw() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   main.replaceChildren(...({ week, find: finder, calendar, profile }[view]()).flat(9).filter(Boolean));
+  startMap();
   document.querySelectorAll("nav button").forEach(b => b.dataset.view === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.getElementById("place").textContent = "in " + data.regionName;
   const bad = data.sources.filter(s => !s.ok);

@@ -5,6 +5,7 @@ Real local events for older and disabled people, starting with Sheffield. Double
 ## How it works
 - Listings are gathered at start-up and every 12 hours, and saved in `data/`. If one site fails, its last good listings are kept and the page says so.
 - Each event gets a rating per need: **Yes** (the organiser says so), **Probably** (judged from the type of activity), **Ask first** (nothing published) or **Not suited**. The rules are in `AccessRules.cs`.
+- Map pins come from published coordinates, then postcodes (postcodes.io), then venue names (OpenStreetMap). Answers are kept in `data/places.json`. Venues that cannot be placed stay in the list only. Map pictures load from OpenStreetMap, whose free server is only for light use, so choose a paid tile service before a public launch.
 - Profiles and saved events stay in the visitor's browser. The server never receives them.
 
 ## Adding a town

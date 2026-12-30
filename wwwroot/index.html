@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Come Along</title>
 <meta name="description" content="Friendly local events for older and disabled people, with honest access information.">
-<meta name="theme-color" content="#4a1a3f">
+<meta name="theme-color" content="#28565c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
@@ -16,10 +16,10 @@
   <div class="wrap">
     <p class="brand">Come Along <span id="place"></span></p>
     <nav aria-label="Main">
-      <button data-view="week">This week</button>
-      <button data-view="find">Find events</button>
-      <button data-view="calendar">Calendar</button>
-      <button data-view="profile">My profile</button>
+      <button data-view="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>This week</button>
+      <button data-view="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Find events</button>
+      <button data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendar</button>
+      <button data-view="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>My profile</button>
     </nav>
   </div>
 </header>
@@ -27,6 +27,7 @@
 <div id="status" role="status" aria-live="polite"></div>
 <footer class="wrap" id="foot"></footer>
 <noscript><p class="wrap">Come Along needs JavaScript switched on to show events.</p></noscript>
+<script src="map.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

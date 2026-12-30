@@ -9,6 +9,11 @@ builder.Services.AddHttpClient<Sources>(c =>
     c.Timeout = TimeSpan.FromSeconds(45);
     c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; ComeAlongEvents/0.1)");
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All });
+builder.Services.AddHttpClient<Geocoder>(c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(20);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ComeAlongEvents/0.1 (local community events app)");
+});
 builder.Services.AddSingleton<EventStore>();
 builder.Services.AddHostedService<Refresher>();
 builder.Services.AddResponseCompression();
@@ -18,9 +23,9 @@ app.UseResponseCompression();
 app.Use((ctx, next) =>
 {
     var h = ctx.Response.Headers;
-    h["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'self'";
+    h["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; frame-ancestors 'self'";
     h["X-Content-Type-Options"] = "nosniff";
-    h["Referrer-Policy"] = "no-referrer";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
     h["Cache-Control"] = "no-cache";
     return next();
 });

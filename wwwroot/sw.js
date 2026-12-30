@@ -1,6 +1,6 @@
 // Fresh when online; the last copy when not.
-const NAME = "come-along-1";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(["/", "app.css", "app.js", "icon.svg"]))); });
+const NAME = "come-along-2";
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(["/", "app.css", "app.js", "map.js", "icon.svg"]))); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;

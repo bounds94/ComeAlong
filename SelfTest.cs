@@ -47,6 +47,11 @@ public static class SelfTest
         Is("film with AD", A("sight", "Film night", "Audio described"), "yes");
         Is("memory cafe", A("dementia", "Crosspool Memory Café"), "yes");
         Is("memory lane is not dementia", A("dementia", "Memory lane exhibition"), "ask");
+        string? N(string v) => Geocoder.Name(new Event { Venue = v });
+        Is("vague saint is not looked up", N("St Peter/St Oswald’s Abbeydale Road"), null);
+        Is("venue name tidied", N("Cross Scythes, Totley - Friendship Club (no need to book)."), "Cross Scythes, Totley");
+        Is("area is not a venue", N("A venue in Totley"), null);
+        Is("library kept", N("Totley Library/CRIC"), "Totley Library");
         Is("climbing", A("wheelchair", "Sheffield Bouldering"), "no");
         Console.WriteLine($"{passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;

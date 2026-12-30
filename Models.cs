@@ -19,6 +19,10 @@ public class Event
     public string Address { get; set; } = "";
     public string District { get; set; } = "";
     public bool Online { get; set; }
+    public double? Lat { get; set; }
+    public double? Lng { get; set; }
+    /// The pin came from looking up the venue name, so may be less exact.
+    public bool PinByName { get; set; }
     /// free, paid or unknown. Never guessed.
     public string Price { get; set; } = "unknown";
     public string PriceText { get; set; } = "";
@@ -39,6 +43,8 @@ public class Region
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public int DaysAhead { get; set; } = 35;
+    /// West, north, east, south. Venue names are only looked up inside this box.
+    public double[] Box { get; set; } = [-8.2, 60.9, 1.8, 49.8];
     public List<Source> Sources { get; set; } = [];
 }
 

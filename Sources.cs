@@ -46,7 +46,7 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
                         Title = title, Summary = Short(Text(Str(x, "summary"))),
                         Date = Str(x, "start_date"), Start = Nul(Str(x, "start_time")), End = Nul(Str(x, "end_time")),
                         Venue = x.TryGetProperty("venue", out var v) && v.ValueKind == JsonValueKind.Object ? Text(Str(v, "name")) : "",
-                        Address = Text(Str(x, "address")), Online = x.TryGetProperty("online", out var o) && o.ValueKind == JsonValueKind.True,
+                        Address = Text(Str(x, "address")), Lat = Num(x, "lat"), Lng = Num(x, "lng"), Online = x.TryGetProperty("online", out var o) && o.ValueKind == JsonValueKind.True,
                         Price = free ? "free" : hasPrice ? "paid" : "unknown", PriceText = free ? "Free" : hasPrice ? priceText : "",
                         Url = Nul(Str(x, "source_url")) ?? Str(x, "url"), Kind = cats.FirstOrDefault() ?? "other"
                     });
@@ -197,7 +197,7 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
                     .FirstOrDefault(m => m.Success)?.Value;
                 var (st, en) = (sched.Start, sched.End);
                 var allDay = st != null && en != null && TimeOnly.Parse(en) - TimeOnly.Parse(st) >= TimeSpan.FromHours(5);
-                var extra = lines.Skip(1).Where(l => l != addr && !Regex.IsMatch(l, @"\.org|\.co\.uk|@|http|wordpress|slclm|sttims|taptonchurch|^\W*$|^Sheffield, S")).ToList();
+                var extra = lines.Skip(1).Where(l => l != addr && !Regex.IsMatch(l, @"\.org|\.co\.uk|@|http|wordpress|slclm|sttims|taptonchurch|^\W*$|^Sheffield, S") && !Regex.IsMatch(l, @"^[\d\s:.–-]*(am|pm)?\s*(to|–|-)?\s*[\d\s:.]*(am|pm|noon),?$")).ToList();
                 var cost = Regex.Match(all, @"£\d+(\.\d\d)?[^.;]{0,15}").Value;
                 var ev = new Event
                 {
@@ -284,7 +284,7 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
         {
             var copy = JsonSerializer.Deserialize<Event>(JsonSerializer.Serialize(e))!;
             copy.Date = d.ToString("yyyy-MM-dd");
-            if (d is { Month: 12, Day: >= 24 } or { Month: 1, Day: <= 2 }) copy.CheckNote = "Christmas and New Year: many groups take a break. Please ring before you set off.";
+            if (d is { Month: 12, Day: >= 24 } or { Month: 1, Day: <= 2 }) copy.CheckNote = "Christmas and New Year: many groups take a break. Please check before you set off.";
             list.Add(copy);
         }
     }
@@ -305,6 +305,7 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
     static string Tidy(string s) => Regex.Replace(Regex.Replace(s, @"\s+", " "), @"^[\s\-–:.,/&]+|[\s\-–:,/&(]+$|(?<=\.)\s*\.+", "").Trim();
     static string Short(string s) => s.Length <= 220 ? s : s[..s.LastIndexOf(' ', 215)] + "…";
     static string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+    static double? Num(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
     static string? Nul(string s) => s == "" ? null : s;
     static string Abs(string page, string href) => new Uri(new Uri(page), href).ToString();
 }
