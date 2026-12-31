@@ -296,11 +296,18 @@ const FILLED = { about: () => me.name || me.age || me.gender, needs: () => me.ne
 const isDone = k => me.done.includes(k) || !!FILLED[k]?.();
 const markDone = k => { if (!me.done.includes(k)) me.done = [...me.done, k]; };
 const editStep = k => { step = STEPS.findIndex(s => s.key === k); go("edit"); };
-const avatar = () => h("span", { className: "avatar", "aria-hidden": "true" }, photo ? h("img", { src: photo, alt: "" }) : me.name ? [...me.name][0].toUpperCase() : icon("you"));
-/// The big profile circle. The picture is shrunk here and kept on this device, like everything else in the profile.
-const photoBtn = () => h("button", { className: "photo", "data-key": "photo", "aria-label": photo ? "Change your picture" : "Add your picture", onclick: () => photo ? showSheet(photoSheet) : picker.click() }, avatar(), h("span", { className: "cam" }, icon("camera")));
-const photoSheet = () => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Your picture"), h("p", null, "Only you can see it. It stays on this device."),
-  h("div", { className: "row" }, h("button", { className: "main", onclick: () => { picker.click(); history.back(); } }, "Choose another"), h("button", { onclick: () => { setPhoto(""); history.back(); say("Picture removed."); } }, "Remove picture"), h("button", { className: "plain", onclick: () => history.back() }, "Cancel")))];
+// Ready-made pictures for anyone who would rather not use a photo. Kept as the emoji itself; a photo is kept as a data address.
+const FACES = [["Flowers and nature", "walks", { "🌻": "Sunflower", "🌹": "Rose", "🌷": "Tulip", "🌳": "Tree", "🍀": "Four leaf clover", "🌈": "Rainbow", "☀️": "Sun", "🌙": "Moon" }],
+  ["Animals", "coffee", { "🐶": "Dog", "🐱": "Cat", "🐦": "Bird", "🦉": "Owl", "🦊": "Fox", "🐰": "Rabbit", "🦋": "Butterfly", "🐢": "Tortoise" }],
+  ["Things I love", "music", { "☕": "Cup of tea or coffee", "🍰": "Cake", "🎵": "Music", "📚": "Books", "🎨": "Painting", "🧶": "Knitting", "⚽": "Football", "🚂": "Steam train" }],
+  ["Smiles", "food", { "😊": "Smiling face", "😄": "Laughing face", "😎": "Face with sunglasses", "🥳": "Party face", "🤗": "Hugging face", "👋": "Waving hand", "❤️": "Heart", "⭐": "Star" }]];
+const isPhoto = () => photo.startsWith("data:");
+const avatar = () => { const kind = photo && !isPhoto() && FACES.find(f => photo in f[2])?.[1]; return h("span", { className: "avatar" + (kind ? " emoji k-" + kind : ""), "aria-hidden": "true" }, isPhoto() ? h("img", { src: photo, alt: "" }) : photo ? h("span", null, photo) : me.name ? [...me.name][0].toUpperCase() : icon("you")); };
+/// The big profile circle. A photo is shrunk here and kept on this device, like everything else in the profile.
+const photoBtn = () => h("button", { className: "photo", "data-key": "photo", "aria-label": photo ? "Change your picture" : "Choose a picture", onclick: () => showSheet(photoSheet) }, avatar(), h("span", { className: "cam" }, icon("camera")));
+const photoSheet = () => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Choose your picture"), h("p", null, "Only you can see it. It stays on this device."),
+  h("div", { className: "row" }, h("button", { className: "main", onclick: () => { picker.click(); history.back(); } }, icon("camera"), isPhoto() ? "Use a different photo" : "Use my own photo"), photo ? h("button", { onclick: () => { setPhoto(""); history.back(); say("Picture removed."); } }, "Remove picture") : null, h("button", { className: "plain", onclick: () => history.back() }, "Cancel")),
+  FACES.map(([title, kind, set]) => h("div", { role: "group", "aria-label": title }, h("h3", null, title), h("div", { className: "faces" }, Object.entries(set).map(([f, name]) => h("button", { className: "k-" + kind, "aria-label": name, "aria-pressed": String(photo === f), onclick: () => { setPhoto(f); history.back(); say("Picture changed."); } }, f))))))];
 function setPhoto(p) { photo = p; save("photo", p); const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); }
 const picker = h("input", { type: "file", accept: "image/*", hidden: true, onchange: async () => {
   const file = picker.files[0]; picker.value = ""; if (!file) return;
