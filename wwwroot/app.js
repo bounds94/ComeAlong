@@ -24,7 +24,7 @@ const AGES = [["u50", "Under 50", 18, 49], ["50", "50 to 64", 50, 64], ["65", "6
 const WITH = [["own", "Usually on my own"], ["friend", "With a friend or family"], ["carer", "With a carer or support worker"], ["", "It varies"]];
 const PARTS = [["morning", "Morning", "Before 12"], ["afternoon", "Afternoon", "12 to 5"], ["evening", "Evening", "After 5"]];
 const SIZES = [["normal", "Normal"], ["large", "Large"], ["huge", "Very large"]], LOOKS = [["light", "Light"], ["dark", "Dark"], ["contrast", "Yellow on black"]];
-const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, pics: true, done: [], size: "normal", look: "light" };
+const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, pics: true, autoLock: false, done: [], size: "normal", look: "light" };
 
 const ICONS = {
   support: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", games: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01",
@@ -34,12 +34,14 @@ const ICONS = {
   other: "M12 4l2.300 5 5.700.600-4.200 3.800 1.200 5.600-5-2.900L7 19l1.200-5.600L4 9.600 9.700 9z",
   wheel: "M10 5.500a1.500 1.500 0 1 1-.01 0M10 9v5h5l2 5M10 11h4M7.500 12a4.500 4.500 0 1 0 6 6", seat: "M7 4v9h9v7M7 13v7M7 9h7", hands: "M8 13V6a1.500 1.500 0 0 1 3 0v5M11 6V4.500a1.500 1.500 0 0 1 3 0V11M14 6.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7S7 19 5 14.500c-.6-1.500 1.500-2.500 3 0",
   ear: "M7 10a5 5 0 0 1 10 0c0 4-4 4-4 7a3 3 0 0 1-5 2M10 10a2 2 0 0 1 4 0", eye: "M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM14.500 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", mind: "M9 20v-3H7v-3l-2-1 2-3c0-4 3-6 6-6s6 2.500 6 6c0 3-2 4-2 6v4M11 9a2 2 0 1 1 2 2v1.500", leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8",
-  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", camera: "M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z", down: "M12 4v11M7 11l5 5 5-5M5 20h14", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
+  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", camera: "M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z", down: "M12 4v11M7 11l5 5 5-5M5 20h14", leave: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
 };
 
+// Set while logged out: the name and reading choices to show on the log in page.
+let locked = null, after = { v: "home" };
 // Everything personal stays in this browser. Nothing here is ever sent to the server.
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { say("Your browser would not save that."); } };
+const save = (k, v) => { if (locked) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { say("Your browser would not save that."); } };
 const old = load("me", {});
 let me = { ...DEFAULT, ...old, v: old.v || (old.set ? 0 : 1) }, going = load("going", {}), photo = load("photo", ""), data = null, regions = [];
 let view = "home", step = 0, fresh = [], picked = null, homeDay = null, month = null, shown = 20, current = null, board = null, boardSize = 0;
@@ -366,15 +368,20 @@ const confirmSheet = (title, text, keep, yes, act) => showSheet(() => [h("div", 
 function settings() {
   const link = (k, i, title, note, act) => h("li", null, h("button", { "data-key": k, onclick: act }, icon(i), h("span", null, h("b", null, title), h("small", null, note)), icon("next")));
   const fold = (title, ...o) => h("details", null, h("summary", null, title, icon("next")), h("div", null, o)), list = (...o) => h("ul", null, o.map(t => h("li", null, t)));
-  const plans = Object.keys(going).length, look = STEPS.find(s => s.key === "looks");
+  const plans = Object.keys(going).length, look = STEPS.find(s => s.key === "looks"), hasPassword = !!load("lock", null);
   return [h("div", { className: "wrap page" }, h("h1", null, "Settings"),
     h("h2", null, "Reading and pictures"), h("ul", { className: "settings" }, link("setlooks", "eye", "Writing size and colours", look.now(), () => editStep("looks"))),
     h("div", { className: "opts" }, flag("pics", "Show event pictures", "Turn this off to use less data."), alertSwitch()),
     h("h2", null, "Privacy"), h("p", { className: "private" }, icon("lock"), "No sign-up, no adverts and no tracking. What you tell us stays on this device."),
     h("div", { className: "panelbox folds" },
-      fold("What is kept on this device", list(me.set ? `Your profile${me.name ? " for " + me.name : ""}: the answers you gave us` : "Your reading choices", photo ? "Your profile picture" : "No profile picture", `Your calendar: ${count(plans, "saved event")}`, "Which events you have already seen, so we can mark new ones", "A copy of the site, so it opens without a signal"), h("p", null, "Anyone who uses this device and browser can see these. They do not appear on your other devices.")),
+      fold("What is kept on this device", list(me.set ? `Your profile${me.name ? " for " + me.name : ""}: the answers you gave us` : "Your reading choices", photo ? "Your profile picture" : "No profile picture", `Your calendar: ${count(plans, "saved event")}`, "Which events you have already seen, so we can mark new ones", "A copy of the site, so it opens without a signal"), h("p", null, "If you set a password, logging out scrambles your details until you log back in. Only your first name still shows. While you are logged in they are not scrambled."), h("p", null, "Without a password, anyone who uses this device and browser can see these. They do not appear on your other devices.")),
       fold("What other websites can see", h("p", null, "Your name, needs, age, gender and other answers are never sent to anyone. Like any website, showing you a page means your device contacts these services, and they can see its internet address:"), list("GitHub, which hosts Come Along", "OpenStreetMap, when a map is on screen", "Sheffield Events, when its event pictures are on screen. You can turn pictures off above"), h("p", null, "Links to organisers, tickets and directions open other websites, which have their own privacy rules.")),
       fold("If you share an event", h("p", null, "“Invite a friend” sends only the event and its link. Nothing from your profile is included."))),
+    h("h2", null, "Log in and security"), h("ul", { className: "settings" },
+      link("setpass", "lock", hasPassword ? "Change my password" : "Set a password", hasPassword ? "Your password is on" : "Keeps your details private on a shared device", () => passwordSheet()),
+      hasPassword ? link("setnopass", "close", "Remove my password", "Log in without one", () => passwordSheet(true)) : null),
+    hasPassword ? h("div", { className: "opts" }, flag("autoLock", "Log me out when I am away", "After 30 minutes without using Come Along.")) : null,
+    h("div", { className: "row" }, h("button", { className: "big", "data-key": "logout", onclick: askLogOut }, icon("leave"), "Log out")),
     h("h2", null, "Your data"), h("ul", { className: "settings" },
       link("setprofile", "you", "Change my profile", "See or change any answer", () => go("profile")),
       link("setcopy", "down", "Download my data", "A file with everything kept on this device", copyData),
@@ -388,8 +395,8 @@ function copyData() {
 }
 function wipe() {
   if ("caches" in window) caches.keys().then(k => k.forEach(n => caches.delete(n))).catch(() => {});
-  try { ["me", "going", "seen", "reminded", "photo"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
-  me = { ...DEFAULT }; going = {}; photo = ""; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Your account has been deleted.");
+  try { [...MINE, "lock", "vault", "out", "last"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
+  me = { ...DEFAULT }; going = {}; locked = null; after = { v: "home" }; photo = ""; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Your account has been deleted.");
 }
 function edit() {
   const s = STEPS[step] || STEPS[0];
@@ -531,6 +538,85 @@ function calendar() {
       !mine.length && !rest.length ? h("p", { className: "box" }, "Nothing that suits you is listed for this day.") : null)))];
 }
 
+// ---------- Log in, log out and password ----------
+// There is no server, so the password protects what is on this device. Logging out scrambles it (AES-GCM, with a key made from the password by PBKDF2), and nobody can reset it.
+const MINE = ["me", "going", "seen", "reminded", "photo"], ROUNDS = 600000, AWAY = 30 * 60 * 1000;
+const b64 = b => btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join("")), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function keyFrom(password, salt, rounds) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFKC")), "PBKDF2", false, ["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: un64(salt), iterations: rounds }, base, 256));
+}
+const aes = key => crypto.subtle.importKey("raw", un64(key), "AES-GCM", false, ["encrypt", "decrypt"]);
+const unscramble = async (v, key) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(v.iv) }, await aes(key), un64(v.data))));
+async function setPassword(password) { const salt = b64(crypto.getRandomValues(new Uint8Array(16))); save("lock", { salt, rounds: ROUNDS, key: await keyFrom(password, salt, ROUNDS) }); }
+const isPassword = async password => { const l = load("lock", null); return !!l && await keyFrom(password, l.salt, l.rounds) === l.key; };
+async function logOut() {
+  const lock = load("lock", null), shown = { name: me.name, size: me.size, look: me.look };
+  try {
+    if (lock) {
+      const mine = Object.fromEntries(MINE.map(k => [k, localStorage.getItem(k)])), iv = crypto.getRandomValues(new Uint8Array(12));
+      const vault = { ...shown, salt: lock.salt, rounds: lock.rounds, iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(lock.key), new TextEncoder().encode(JSON.stringify(mine)))) };
+      localStorage.setItem("vault", JSON.stringify(vault));
+      // Only remove the readable copy once the scrambled one is known to open.
+      if (JSON.stringify(await unscramble(load("vault", {}), lock.key)) !== JSON.stringify(mine)) throw Error("The copy did not match.");
+      [...MINE, "lock"].forEach(k => localStorage.removeItem(k));
+    } else localStorage.setItem("out", JSON.stringify(shown));
+  } catch (x) { console.error(x); localStorage.removeItem("vault"); say("Sorry, we could not log you out. Nothing has been changed."); return; }
+  locked = shown; me = { ...DEFAULT, ...shown }; going = {}; photo = ""; fresh = []; board = null; after = { v: "home" }; looks();
+  if (data) { view = "login"; history.pushState({ v: "login" }, "", "#login"); draw(); toTop(); }
+}
+async function logIn(password) {
+  const v = load("vault", null);
+  if (v) {
+    const key = await keyFrom(password, v.salt, v.rounds); let mine; try { mine = await unscramble(v, key); } catch { return false; }
+    for (const k of MINE) if (mine[k] != null) localStorage.setItem(k, mine[k]);
+    localStorage.setItem("lock", JSON.stringify({ salt: v.salt, rounds: v.rounds, key })); localStorage.removeItem("vault");
+  }
+  localStorage.removeItem("out"); locked = null; me = { ...DEFAULT, ...load("me", {}) }; going = load("going", {}); photo = load("photo", ""); Object.values(going).forEach(sort); touch();
+  looks(); seen(); remind(); const to = after; if (to.id) current = to.id; go(to.v); say(me.name ? `Welcome back, ${me.name}.` : "You are logged in."); return true;
+}
+const touch = () => { if (!locked && load("lock", null)) save("last", Date.now()); };
+const awayTooLong = () => !locked && me.autoLock && load("lock", null) && Date.now() - load("last", Date.now()) > AWAY;
+document.addEventListener("visibilitychange", async () => { if (document.hidden) touch(); else if (data && awayTooLong()) { if (sheet.open) hideSheet(); await logOut(); } });
+setInterval(() => { if (!document.hidden) touch(); }, 60000);
+// Logging out in one tab logs out the others, so none of them can write readable details back.
+addEventListener("storage", e => { if (["vault", "out", "lock"].includes(e.key)) location.reload(); });
+
+const secret = (id, label, auto, hint) => h("div", { className: "field" }, h("label", { for: id }, label), hint && h("p", { className: "meta", id: id + "-hint" }, hint), h("input", { id, type: "password", required: true, autocomplete: auto, autocapitalize: "none", spellcheck: "false", "aria-describedby": hint ? id + "-hint" : null }));
+const reveal = () => h("label", { className: "reveal" }, h("input", { type: "checkbox", onchange: e => { for (const i of e.target.form.querySelectorAll(".field input")) i.type = e.target.checked ? "text" : "password"; } }), "Show what I type");
+/// A form that says what went wrong next to the button. `act` returns a message, or nothing when all is well.
+function secretForm(button, act, ...kids) {
+  const wrong = h("p", { className: "wrong", role: "alert" }), go = h("button", { className: "main big" }, button);
+  return h("form", { onsubmit: async e => {
+    e.preventDefault(); if (go.disabled) return; wrong.textContent = ""; go.disabled = true; go.textContent = "One moment…"; let bad;
+    try { bad = await act(id => e.target.querySelector("#" + id)?.value || ""); } catch (x) { console.error(x); bad = "Sorry, that did not work. Please try again."; }
+    go.disabled = false; go.textContent = button; if (bad) { wrong.textContent = bad; e.target.querySelector(".field input")?.focus(); }
+  } }, kids, wrong, h("div", { className: "row" }, go));
+}
+function passwordSheet(remove) {
+  const has = !!load("lock", null), title = remove ? "Remove your password" : has ? "Change your password" : "Set a password";
+  showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, title),
+    h("p", null, remove ? "Anyone using this device will be able to open Come Along as you." : "You will need this to log back in on this device. We never see it, so we cannot reset it. Please keep a note of it somewhere safe."),
+    secretForm(remove ? "Remove password" : "Save password", async val => {
+      if (has && !await isPassword(val("pw-now"))) return "That is not your current password.";
+      if (remove) { localStorage.removeItem("lock"); localStorage.removeItem("last"); me.autoLock = false; save("me", me); }
+      else { if (val("pw-new").length < 8) return "Please use at least 8 characters."; if (val("pw-new") !== val("pw-again")) return "The two new passwords do not match."; await setPassword(val("pw-new")); touch(); }
+      history.back(); draw(); say(remove ? "Password removed." : "Password saved.");
+    }, has ? secret("pw-now", "Current password", "current-password") : null, remove ? null : [secret("pw-new", has ? "New password" : "Password", "new-password", "At least 8 characters. Three short words work well."), secret("pw-again", "Type it again", "new-password")], reveal()),
+    h("button", { className: "plain", onclick: () => history.back() }, "Cancel"))]);
+}
+const askLogOut = () => load("lock", null) ? logOut() : showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Log out without a password?"), h("p", null, "You have not set a password, so anyone using this device could log back in as you."),
+  h("div", { className: "row" }, h("button", { className: "main", onclick: () => { history.back(); setTimeout(passwordSheet, 250); } }, "Set a password first"), h("button", { onclick: () => { hideSheet(); logOut(); } }, "Log out anyway"), h("button", { className: "plain", onclick: () => history.back() }, "Cancel")))]);
+function login() {
+  const hasPassword = !!load("vault", null);
+  return [h("section", { className: "welcome" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "panel login" }, avatar(),
+    h("h1", null, locked?.name ? `Welcome back, ${locked.name}` : "Welcome back"), h("p", { className: "lead" }, hasPassword ? "Enter your password to open your profile and calendar." : "You are logged out."),
+    hasPassword ? secretForm("Log in", async val => await logIn(val("pw")) ? "" : "That password is not right. Please try again.", secret("pw", "Password", "current-password"), reveal())
+      : h("div", { className: "row" }, h("button", { className: "main big", onclick: () => logIn() }, "Log in")),
+    h("button", { className: "plain", onclick: () => confirmSheet(hasPassword ? "Forgotten your password?" : "Start again?", (hasPassword ? "Your password is only on this device and we never see it, so we cannot reset it. You can delete this account and set up a new one. " : "") + "This removes the profile, picture and calendar on this device. It cannot be undone.", "Go back", "Delete and start again", wipe) }, hasPassword ? "Forgotten your password?" : "Not you? Start again"),
+    h("p", { className: "private" }, icon("lock"), "Your details stay on this device.")))];
+}
+
 // ---------- Alerts ----------
 function seen(quiet) {
   const ids = data.events.filter(e => matches(e)).map(e => e.id), old = load("seen", null);
@@ -555,6 +641,7 @@ async function getData() {
 }
 async function poll() {
   try {
+    if (locked) return void await getData();
     const was = data.updated, day = data.today; await getData(); remind(); if (data.today !== day && view === "home" && !sheet.open) draw(); if (data.updated === was) return;
     seen(); if (fresh.length) notify(fresh.length === 1 ? "A new event suits you" : `${fresh.length} new events suit you`, fresh.slice(0, 3).map(e => e.title).join(", "));
     if (view === "home" && !sheet.open) draw();
@@ -563,8 +650,8 @@ async function poll() {
 
 // ---------- Frame ----------
 function looks() { document.documentElement.dataset.size = me.size; document.documentElement.dataset.look = me.look; }
-const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage, settings };
-const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile", settings: "Settings" };
+const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage, settings, login };
+const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile", settings: "Settings", login: "Log in" };
 function draw() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   document.body.dataset.view = view;
@@ -594,15 +681,18 @@ function fromHash() {
 }
 history.scrollRestoration = "manual";
 addEventListener("popstate", e => {
+  if (locked) { if (sheet.open) return hideSheet(); if (e.state?.v !== "login") history.pushState({ v: "login" }, "", "#login"); return; }
   if (!data) return; const s = e.state || fromHash(); if (!e.state) history.replaceState(s, "");
   if (sheet.open) { hideSheet(); if (s.v === view) return; }
   if (s.sheet) return history.back(); // a closed sheet is not a place to go back to
+  if (s.v === "login") s.v = "home";
   view = VIEWS[s.v] ? s.v : "home"; step = s.step || 0; if (s.id) current = s.id; draw();
   if (s.y == null) toTop(); else { if (!refocus(s.key)) main.focus({ preventScroll: true }); scrollTo({ top: s.y, behavior: "instant" }); }
 });
 document.querySelectorAll("header [data-view]").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
 
 (async () => {
+  locked = load("vault", null) || load("out", null); if (locked) { locked = { name: locked.name, size: locked.size, look: locked.look }; me = { ...DEFAULT, ...locked }; going = {}; photo = ""; }
   looks();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
@@ -610,8 +700,10 @@ document.querySelectorAll("header [data-view]").forEach(b => b.addEventListener(
     if (!regions.some(r => r.id === me.region)) me.region = regions[0].id;
     while (!await getData()) { main.textContent = "Gathering events for the first time. This takes about a minute."; await new Promise(r => setTimeout(r, 3000)); }
     // New people, and anyone with a profile from before these questions existed, start with the profile.
-    const at = fromHash(); view = at.v === "event" ? "event" : !me.v || (!me.set && !me.met) ? "start" : at.v; current = at.id || null;
+    if (awayTooLong()) await logOut(); touch();
+    const at = fromHash(); if (locked) after = at;
+    view = locked ? "login" : at.v === "event" ? "event" : !me.v || (!me.set && !me.met) ? "start" : at.v; current = at.id || null;
     history.replaceState({ v: view, step: 0, id: current }, "", view === "event" ? location.hash : "#" + view);
-    seen(); remind(); draw(); setInterval(poll, 15 * 60 * 1000);
+    if (!locked) { seen(); remind(); } draw(); setInterval(poll, 15 * 60 * 1000);
   } catch (x) { console.error(x); main.textContent = "Sorry, the events could not be loaded. Please check your connection, then refresh this page."; }
 })();
