@@ -24,7 +24,7 @@ const AGES = [["u50", "Under 50", 18, 49], ["50", "50 to 64", 50, 64], ["65", "6
 const WITH = [["own", "Usually on my own"], ["friend", "With a friend or family"], ["carer", "With a carer or support worker"], ["", "It varies"]];
 const PARTS = [["morning", "Morning", "Before 12"], ["afternoon", "Afternoon", "12 to 5"], ["evening", "Evening", "After 5"]];
 const SIZES = [["normal", "Normal"], ["large", "Large"], ["huge", "Very large"]], LOOKS = [["light", "Light"], ["dark", "Dark"], ["contrast", "Yellow on black"]];
-const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, pics: true, autoLock: false, done: [], size: "normal", look: "light" };
+const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, pics: true, autoLock: false, health: null, done: [], size: "normal", look: "light" };
 
 const ICONS = {
   support: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", games: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01",
@@ -242,11 +242,11 @@ async function invite(e) {
   try { if (navigator.share) await navigator.share({ title: e.title, text }); else { await navigator.clipboard.writeText(text); say("Invitation copied. Paste it into a message or email."); } }
   catch (x) { if (x.name !== "AbortError") say("Sorry, that could not be shared."); }
 }
-function read(e) {
+function speak(text) {
   if (speechSynthesis.speaking) return speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(`${plain(e)} ${e.summary} ${me.needs.map(n => `${NEEDS[n][1]}: ${WORDS[status(e, n)]}. ${e.access[n]?.why || ""}`).join(" ")} ${e.checkNote || ""}`);
-  u.lang = "en-GB"; u.rate = .9; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = .9; speechSynthesis.speak(u);
 }
+const read = e => speak(`${plain(e)} ${e.summary} ${me.needs.map(n => `${NEEDS[n][1]}: ${WORDS[status(e, n)]}. ${e.access[n]?.why || ""}`).join(" ")} ${e.checkNote || ""}`);
 function ics(e) {
   const esc = s => String(s || "").replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n"), d = e.date.replace(/-/g, "");
   const at = t => `;TZID=Europe/London:${d}T${t.replace(":", "")}00`;
@@ -260,6 +260,7 @@ function ics(e) {
 // ---------- Profile questions, used for first set-up and for later changes ----------
 const upd = (k, v) => { me[k] = v; board = null; save("me", me); looks(); if (data) seen(true); tally(); };
 const tick = (k, v, label, hint, ic) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me[k].includes(v), onchange: e => upd(k, e.target.checked ? [...me[k], v] : me[k].filter(x => x !== v)) }), ic, h("span", null, label, hint && h("small", null, hint)));
+const needTick = (v, label, ic) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me.needs.includes(v), onchange: e => { if (!agreed()) { e.target.checked = false; askHealth(); return; } upd("needs", e.target.checked ? [...me.needs, v] : me.needs.filter(x => x !== v)); } }), ic, h("span", null, label));
 const radio = (k, v, label) => h("label", { className: "opt" }, h("input", { type: "radio", name: k, checked: me[k] === v, onchange: () => upd(k, v) }), h("span", null, label));
 const flag = (k, label, hint) => h("label", { className: "opt switchy" }, h("span", null, label, hint && h("small", null, hint)), h("input", { type: "checkbox", role: "switch", checked: me[k], onchange: e => upd(k, e.target.checked) }));
 const alertSwitch = () => h("label", { className: "opt switchy" }, h("span", null, "Tell me about new events", h("small", null, "Also reminds you the day before. Works while Come Along is open.")), h("input", { type: "checkbox", role: "switch", checked: me.alerts, onchange: async e => {
@@ -275,7 +276,7 @@ const STEPS = [
       group("Your gender", "Used for women-only and men-only sessions. Everything else is shown to everyone.", "pills", GENDERS.map(g => radio("gender", ...g)))],
     now: () => [me.name, names([me.age], AGES.filter(a => a[0])), names([me.gender], GENDERS.filter(g => g[0]))].filter(Boolean).join(", ") || "Not filled in" },
   { key: "needs", title: "Your needs", hint: "Choose any that apply. We hide events that would not suit you, and show the access details that matter to you.", ask: () => [
-      group("What should we take into account?", null, "", Object.entries(NEEDS).map(([k, v]) => tick("needs", k, v[0], null, h("span", { className: "tile k-need" }, icon(v[2])))))],
+      group("What should we take into account?", null, "", Object.entries(NEEDS).map(([k, v]) => needTick(k, v[0], h("span", { className: "tile k-need" }, icon(v[2])))))],
     now: () => me.needs.map(n => NEEDS[n][1]).join(", ") || "None chosen" },
   { key: "likes", title: "What you enjoy", hint: "We put these first. You will still see everything else.", ask: () => [
       group("Pick a few favourites", null, "tiles", Object.entries(LIKES).reverse().map(([k, v]) => tick("likes", k, v[0], null, tile(k))))],
@@ -344,7 +345,7 @@ function start() {
     h("p", { className: "lead" }, me.set ? "Your profile and calendar are still here. There are a few new questions to help us choose better." : "Groups, coffee mornings and days out for older and disabled people, with honest access information."),
     group("Is this easy to read?", null, "three", SIZES.map(s => radio("size", ...s))),
     h("div", { className: "row" }, h("button", { className: "main big", onclick: () => toStep(1) }, me.set ? "Update my profile" : "Set up my profile"), h("button", { className: "plain", onclick: finish }, me.set ? "Not now" : "Just look around")),
-    h("p", { className: "private" }, icon("lock"), "Your answers stay on this device. We never see them.")))];
+    h("p", { className: "private" }, icon("lock"), "Your answers stay on this device. We never see them."), h("button", { className: "plain", onclick: () => go("privacy") }, "How we use your information")))];
   const s = SETUP[step - 1], last = step === SETUP.length;
   return [h("section", { className: "wizard" },
     h("div", { className: "progress" }, h("p", null, `Step ${step} of ${SETUP.length}`), h("div", { className: "bars", "aria-hidden": "true" }, SETUP.map((_, i) => h("i", { className: i < step ? "on" : "" })))),
@@ -363,20 +364,63 @@ function profile() {
     h("p", { className: "private" }, icon("lock"), "Your profile and calendar stay on this device. We never see them."),
     h("div", { className: "row" }, h("button", { onclick: () => go("settings") }, "Settings and privacy")))];
 }
+// ---------- Consent for health information ----------
+// Raise HEALTH_V whenever what happens to these answers changes, for example when they are first kept online. Everyone is then asked again the next time they open the app.
+const HEALTH_V = 1;
+const agreed = () => !!me.health?.yes && me.health.v === HEALTH_V;
+const HEALTH = [["ask", "What is this?", "Things like using a wheelchair, hearing loss, sight loss or dementia. This is health information, so it has extra protection and we need your clear permission."],
+  ["tick", "What we use it for", "Only to choose events that suit you, and to show you their access details."],
+  ["lock", "Where it is kept", "On this device only. It is not sent to us, to event organisers or to anyone else."],
+  ["eye", "Who can see it", "Anyone who can open Come Along on this device. You can set a password in Settings."],
+  ["close", "What we will never do", "Sell it, share it or use it for adverts."],
+  ["back", "You can change your mind", "Go to Settings and choose “Stop using my health information”. Your answers are deleted straight away."]];
+const closeThen = act => { addEventListener("popstate", () => setTimeout(act), { once: true }); history.back(); };
+function askHealth() {
+  const have = me.needs.length > 0, wizard = view === "start", note = "It is your choice. If you say no, you can still use everything in Come Along.";
+  const answer = yes => { me.health = { v: HEALTH_V, yes, at: new Date().toISOString() }; if (!yes) { me.needs = []; markDone("needs"); } save("me", me); board = null; if (data) seen(true);
+    closeThen(() => { if (yes) { draw(); say("Thank you. You can change your mind at any time."); } else if (wizard) { step === SETUP.length ? finish() : toStep(step + 1); say("No problem. We have skipped that part."); } else { view === "edit" ? history.back() : draw(); say(have ? "Your health answers have been deleted." : "No problem. Nothing has been saved."); } }); };
+  showSheet(() => [h("div", { className: "sheetbody ask consent" }, h("h2", { id: "sheet-title" }, "Can we use your health information?"), h("p", { className: "lead" }, note),
+    have ? h("p", { className: "note" }, "You have already told us: " + me.needs.map(n => NEEDS[n][1].toLowerCase()).join(", ") + ". Please choose if we can keep using this.") : null,
+    h("ul", { className: "facts" }, HEALTH.map(([i, t, p]) => h("li", null, icon(i), h("div", null, h("b", null, t), h("p", null, p))))),
+    h("p", { className: "tip" }, h("b", null, "Helping someone else? "), "Read this with them and check they are happy before you answer."),
+    "speechSynthesis" in window ? h("button", { onclick: () => speak(["Can we use your health information?", note, ...HEALTH.map(x => x[1] + ". " + x[2])].join(" ")) }, "Read this to me") : null,
+    h("div", { className: "choice" }, h("button", { className: "big", onclick: () => answer(true) }, have ? "Yes, keep using it" : "Yes, I agree"), h("button", { className: "big", onclick: () => answer(false) }, have ? "No, delete it" : "No, skip this")))]);
+}
+/// Asks as soon as the health questions open, and on any page when there are earlier answers with no permission on record.
+function healthCheck() {
+  if (locked || sheet.open || me.health?.v === HEALTH_V) return;
+  const at = view === "start" ? SETUP[step - 1]?.key : view === "edit" ? STEPS[step]?.key : null;
+  if (at === "needs" || (me.needs.length && !["start", "edit", "privacy", "login"].includes(view))) askHealth();
+}
+function healthRow() {
+  const day = me.health && new Date(me.health.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return [h("div", { className: "panelbox health" }, h("h3", null, "Health information"),
+    h("p", null, agreed() ? `You agreed on ${day}. ${me.needs.length ? "You told us: " + me.needs.map(n => NEEDS[n][1].toLowerCase()).join(", ") + "." : "You have not told us anything yet."}` : me.health ? `You said no on ${day}. We do not hold any.` : "We have not asked you yet, and we do not hold any."),
+    h("div", { className: "row" }, agreed() ? h("button", { className: "danger", "data-key": "stophealth", onclick: () => confirmSheet("Stop using your health information?", "Your health answers will be deleted straight away. The rest of your profile and your calendar will stay.", "Keep using it", "Stop and delete it", () => {
+      me.needs = []; me.health = { v: HEALTH_V, yes: false, at: new Date().toISOString() }; save("me", me); board = null; closeThen(() => { draw(); say("Your health answers have been deleted."); }); }) }, "Stop using my health information") : h("button", { "data-key": "askhealth", onclick: askHealth }, "Read about it and choose")))];
+}
+function privacy() {
+  const part = (title, ...o) => h("section", { className: "panelbox" }, h("h2", null, title), o), list = (...o) => h("ul", null, o.map(t => h("li", null, t)));
+  return [h("div", { className: "wrap page privacy" }, h("button", { className: "plain backlink", onclick: goBack }, icon("back"), "Back"), h("h1", null, "Your privacy"), h("p", { className: "lead" }, "No adverts, no tracking and no selling your information."),
+    h("div", { className: "stream" },
+      part("What you tell us", h("p", null, "Your name, age, gender, interests, days, areas, picture and calendar. All of it is optional. We use it to choose events for you, and it is kept on this device only.")),
+      part("Your health information", h("p", null, "We only ask for this with your clear permission, and you can say no."), h("ul", { className: "facts" }, HEALTH.map(([i, t, p]) => h("li", null, icon(i), h("div", null, h("b", null, t), h("p", null, p)))))),
+      part("What is kept on this device", list("Your answers, picture and calendar", "Your choice about health information, and the date you made it", "Which events you have already seen, so we can mark new ones", "A copy of the site, so it opens without a signal"),
+        h("p", null, "If you set a password, logging out scrambles your details until you log back in. Only your first name still shows. While you are logged in they are not scrambled."), h("p", null, "Without a password, anyone who uses this device and browser can see them. They do not appear on your other devices.")),
+      part("What other websites can see", h("p", null, "Your answers are never sent to anyone. Like any website, showing you a page means your device contacts these services, and they can see its internet address:"), list("GitHub, which hosts Come Along", "OpenStreetMap, when a map is on screen", "Sheffield Events, when its event pictures are on screen. You can turn pictures off in Settings"), h("p", null, "Links to organisers, tickets and directions open other websites, which have their own privacy rules.")),
+      part("If you share an event", h("p", null, "“Invite a friend” sends only the event and its link. Nothing from your profile is included.")),
+      part("You are in control", h("p", null, "In Settings you can:"), list("See and change your answers", "Download a copy of everything", "Stop us using your health information", "Delete your account"), h("div", { className: "row" }, h("button", { onclick: () => go("settings") }, "Open Settings")))))];
+}
 /// A question with a safe answer first, used before anything is removed.
 const confirmSheet = (title, text, keep, yes, act) => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, title), h("p", null, text), h("div", { className: "row" }, h("button", { className: "main", onclick: () => history.back() }, keep), h("button", { className: "danger", onclick: act }, yes)))]);
 function settings() {
   const link = (k, i, title, note, act) => h("li", null, h("button", { "data-key": k, onclick: act }, icon(i), h("span", null, h("b", null, title), h("small", null, note)), icon("next")));
-  const fold = (title, ...o) => h("details", null, h("summary", null, title, icon("next")), h("div", null, o)), list = (...o) => h("ul", null, o.map(t => h("li", null, t)));
   const plans = Object.keys(going).length, look = STEPS.find(s => s.key === "looks"), hasPassword = !!load("lock", null);
   return [h("div", { className: "wrap page" }, h("h1", null, "Settings"),
     h("h2", null, "Reading and pictures"), h("ul", { className: "settings" }, link("setlooks", "eye", "Writing size and colours", look.now(), () => editStep("looks"))),
     h("div", { className: "opts" }, flag("pics", "Show event pictures", "Turn this off to use less data."), alertSwitch()),
-    h("h2", null, "Privacy"), h("p", { className: "private" }, icon("lock"), "No sign-up, no adverts and no tracking. What you tell us stays on this device."),
-    h("div", { className: "panelbox folds" },
-      fold("What is kept on this device", list(me.set ? `Your profile${me.name ? " for " + me.name : ""}: the answers you gave us` : "Your reading choices", photo ? "Your profile picture" : "No profile picture", `Your calendar: ${count(plans, "saved event")}`, "Which events you have already seen, so we can mark new ones", "A copy of the site, so it opens without a signal"), h("p", null, "If you set a password, logging out scrambles your details until you log back in. Only your first name still shows. While you are logged in they are not scrambled."), h("p", null, "Without a password, anyone who uses this device and browser can see these. They do not appear on your other devices.")),
-      fold("What other websites can see", h("p", null, "Your name, needs, age, gender and other answers are never sent to anyone. Like any website, showing you a page means your device contacts these services, and they can see its internet address:"), list("GitHub, which hosts Come Along", "OpenStreetMap, when a map is on screen", "Sheffield Events, when its event pictures are on screen. You can turn pictures off above"), h("p", null, "Links to organisers, tickets and directions open other websites, which have their own privacy rules.")),
-      fold("If you share an event", h("p", null, "“Invite a friend” sends only the event and its link. Nothing from your profile is included."))),
+    h("h2", null, "Privacy"), h("p", { className: "private" }, icon("lock"), "No adverts and no tracking. What you tell us stays on this device."),
+    h("ul", { className: "settings" }, link("setprivacy", "lock", "How we use your information", "What is kept, where, and who can see it", () => go("privacy"))), healthRow(),
     h("h2", null, "Log in and security"), h("ul", { className: "settings" },
       link("setpass", "lock", hasPassword ? "Change my password" : "Set a password", hasPassword ? "Your password is on" : "Keeps your details private on a shared device", () => passwordSheet()),
       hasPassword ? link("setnopass", "close", "Remove my password", "Log in without one", () => passwordSheet(true)) : null),
@@ -650,20 +694,21 @@ async function poll() {
 
 // ---------- Frame ----------
 function looks() { document.documentElement.dataset.size = me.size; document.documentElement.dataset.look = me.look; }
-const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage, settings, login };
-const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile", settings: "Settings", login: "Log in" };
+const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage, settings, login, privacy };
+const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile", settings: "Settings", login: "Log in", privacy: "Your privacy" };
 function draw() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   document.body.dataset.view = view;
   main.replaceChildren(...VIEWS[view]().flat(9).filter(Boolean));
   startMap(); tally();
+  setTimeout(healthCheck);
   const title = view === "event" ? eventById(current)?.title : TITLES[view]; document.title = (title ? title + " · " : "") + "Come Along";
   document.querySelectorAll("header [data-view]").forEach(b => b.dataset.view === (view === "edit" ? (STEPS[step]?.later ? "settings" : "profile") : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.getElementById("me").replaceChildren(h("span", null, me.name || "My profile"), avatar());
   document.getElementById("place").textContent = data.regionName;
   const bad = data.sources.filter(s => !s.ok);
   document.getElementById("foot").replaceChildren(
-    h("p", null, "Details can change, so please check with the organiser before you go."),
+    h("p", null, "Details can change, so please check with the organiser before you go."), h("button", { className: "plain footlink", onclick: () => go("privacy") }, "Your privacy"),
     h("details", null, h("summary", null, "Where these events come from", icon("next")),
       h("p", null, `Events last gathered ${new Date(data.updated).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}.`),
     bad.length ? h("p", null, `We could not reach ${bad.map(s => s.name).join(", ")} last time, so those listings may be out of date.`) : "",
@@ -677,7 +722,7 @@ function openEvent(e) { if (view === "find") lastPicks = picks; current = e.id; 
 /// Reads the address, for links opened in a new tab or sent by a friend.
 function fromHash() {
   const at = location.hash.slice(1), id = at.match(/^event\/(\w+)$/)?.[1];
-  return id ? { v: "event", id } : { v: ["find", "calendar", "profile", "settings"].includes(at) ? at : "home" };
+  return id ? { v: "event", id } : { v: ["find", "calendar", "profile", "settings", "privacy"].includes(at) ? at : "home" };
 }
 history.scrollRestoration = "manual";
 addEventListener("popstate", e => {
