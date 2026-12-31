@@ -48,13 +48,21 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
                         Venue = x.TryGetProperty("venue", out var v) && v.ValueKind == JsonValueKind.Object ? Text(Str(v, "name")) : "",
                         Address = Text(Str(x, "address")), Lat = Num(x, "lat"), Lng = Num(x, "lng"), Online = x.TryGetProperty("online", out var o) && o.ValueKind == JsonValueKind.True,
                         Price = free ? "free" : hasPrice ? "paid" : "unknown", PriceText = free ? "Free" : hasPrice ? priceText : "",
-                        Url = Nul(Str(x, "source_url")) ?? Str(x, "url"), Listing = Str(x, "url"), Tickets = Str(x, "ticket_url"), Kind = cats.FirstOrDefault() ?? "other"
+                        Url = Nul(Str(x, "source_url")) ?? Str(x, "url"), Listing = Str(x, "url"), Tickets = Str(x, "ticket_url"), Image = Str(x, "image"), Kind = cats.FirstOrDefault() ?? "other"
                     });
                 }
                 if (!doc.RootElement.GetProperty("meta").GetProperty("has_more").GetBoolean()) break;
             }
         });
-        return [.. found];
+        var list = found.ToList(); OwnPictures(list);
+        return list;
+    }
+
+    /// Keeps a picture only when it belongs to the event: not a stock photo, and not a filler shared by unrelated events.
+    public static void OwnPictures(List<Event> list)
+    {
+        var shared = list.Where(e => e.Image != "").GroupBy(e => e.Image).Where(g => g.Select(e => e.Title).Distinct().Count() > 2).Select(g => g.Key).ToHashSet();
+        foreach (var e in list) if (!e.Image.StartsWith("https://") || shared.Contains(e.Image) || Regex.IsMatch(e.Image, @"/(?:sheffield|unsplash|pexels|pixabay)-[\w-]{5,}-\d+x\d+\.\w+$", RegexOptions.IgnoreCase)) e.Image = "";
     }
 
     static readonly HashSet<string> SkipCats = ["club-nights", "family-kids", "tech", "tech-workshops", "tech-socials", "tech-coworking", "gaming-events", "business-networking"];

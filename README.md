@@ -8,6 +8,7 @@ Real local events for older and disabled people, starting with Sheffield. Double
 - Map pins come from published coordinates, then postcodes (postcodes.io), then venue names (OpenStreetMap). Answers are kept in `data/places.json`. Venues that cannot be placed stay in the list only. Map pictures load from OpenStreetMap, whose free server is only for light use, so choose a paid tile service before a public launch.
 - New visitors start with a short profile. Age and gender are only compared with what a listing says about who it is for. Interests change the order and never hide anything.
 - Every event has its own address (`#event/id`) that can be shared. Ids stay the same between gathers unless the title, date, time or venue changes.
+- Event pictures load straight from Sheffield Events, with a credit and link on the event page. Stock photos and shared fillers are skipped (`Sources.OwnPictures`). Pictures belong to whoever submitted them, so remove one if asked.
 - Profiles and saved events stay in the visitor's browser. The server never receives them.
 
 ## Publishing

@@ -25,7 +25,7 @@ app.UseResponseCompression();
 app.Use((ctx, next) =>
 {
     var h = ctx.Response.Headers;
-    h["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; frame-ancestors 'self'";
+    h["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://media.sheff.events; frame-ancestors 'self'";
     h["X-Content-Type-Options"] = "nosniff";
     h["Referrer-Policy"] = "strict-origin-when-cross-origin";
     h["Cache-Control"] = "no-cache";

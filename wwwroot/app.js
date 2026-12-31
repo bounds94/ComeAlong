@@ -24,7 +24,7 @@ const AGES = [["u50", "Under 50", 18, 49], ["50", "50 to 64", 50, 64], ["65", "6
 const WITH = [["own", "Usually on my own"], ["friend", "With a friend or family"], ["carer", "With a carer or support worker"], ["", "It varies"]];
 const PARTS = [["morning", "Morning", "Before 12"], ["afternoon", "Afternoon", "12 to 5"], ["evening", "Evening", "After 5"]];
 const SIZES = [["normal", "Normal"], ["large", "Large"], ["huge", "Very large"]], LOOKS = [["light", "Light"], ["dark", "Dark"], ["contrast", "Yellow on black"]];
-const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, done: [], size: "normal", look: "light" };
+const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, pics: true, done: [], size: "normal", look: "light" };
 
 const ICONS = {
   support: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", games: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01",
@@ -34,7 +34,7 @@ const ICONS = {
   other: "M12 4l2.300 5 5.700.600-4.200 3.800 1.200 5.600-5-2.900L7 19l1.200-5.600L4 9.600 9.700 9z",
   wheel: "M10 5.500a1.500 1.500 0 1 1-.01 0M10 9v5h5l2 5M10 11h4M7.500 12a4.500 4.500 0 1 0 6 6", seat: "M7 4v9h9v7M7 13v7M7 9h7", hands: "M8 13V6a1.500 1.500 0 0 1 3 0v5M11 6V4.500a1.500 1.500 0 0 1 3 0V11M14 6.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7S7 19 5 14.500c-.6-1.500 1.500-2.500 3 0",
   ear: "M7 10a5 5 0 0 1 10 0c0 4-4 4-4 7a3 3 0 0 1-5 2M10 10a2 2 0 0 1 4 0", eye: "M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM14.500 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", mind: "M9 20v-3H7v-3l-2-1 2-3c0-4 3-6 6-6s6 2.500 6 6c0 3-2 4-2 6v4M11 9a2 2 0 1 1 2 2v1.500", leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8",
-  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", camera: "M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
+  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", camera: "M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z", down: "M12 4v11M7 11l5 5 5-5M5 20h14", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
 };
 
 // Everything personal stays in this browser. Nothing here is ever sent to the server.
@@ -133,7 +133,9 @@ const byTime = (a, b) => (a.date + (a.start || "99")).localeCompare(b.date + (b.
 // ---------- Event card and details ----------
 const status = (e, n) => e.access[n]?.status || "ask";
 const cost = e => e.price === "free" ? (e.priceText || "Free") : e.priceText || "Price not listed";
-const tile = k => h("span", { className: "tile k-" + k }, icon(k));
+const tile = (k, e) => h("span", { className: "tile k-" + k }, icon(k), e && picture(e));
+/// The event's own picture over the coloured background, in the same space. If it will not load, the colour and symbol show instead.
+const picture = e => me.pics && /^https:/i.test(e.image || "") ? h("img", { className: "pic", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", alt: "", src: e.image, onerror: x => (x.target.closest("figure") || x.target).remove() }) : null;
 const place = e => [e.venue, e.address && !e.address.toLowerCase().startsWith((e.venue || "?").toLowerCase()) ? e.address : e.venue ? e.address.slice(e.venue.length).replace(/^[\s,]+/, "") : e.address].filter(Boolean).join(", ");
 // One line for access on a card. The least certain answer decides it, so it never promises too much.
 function access(e) {
@@ -159,7 +161,7 @@ const basics = e => [e.online ? "Online" : e.venue || e.address || "Ask where", 
 // Name first, then when, then where. Everything else is on the event's own page.
 function card(e, opts = {}) {
   const on = going[e.id], when = e.date ? (opts.day ? dayShort(e.date) + ", " : "") + times(e) : e.pattern || "Ask for dates";
-  return h("article", { className: "card" + (on ? " going" : "") }, tile(e.likes[0]),
+  return h("article", { className: "card" + (on ? " going" : "") }, tile(e.likes[0], e),
     h("div", { className: "body" }, h("h3", null, titleLink(e)),
       h("p", { className: "when" }, when, opts.more ? h("span", null, `Also on ${count(opts.more, "more date")}`) : null),
       h("p", { className: "meta" }, basics(e)),
@@ -170,7 +172,7 @@ function card(e, opts = {}) {
 function notice(e) {
   const because = reasons(e).find(r => r[0] !== "tick");
   return h("article", { className: "notice k-" + e.likes[0] + (going[e.id] ? " going" : "") },
-    h("div", { className: "art" }, icon(e.likes[0]), dateBlock(e), fresh.some(f => f.id === e.id) ? h("span", { className: "new" }, "New") : null),
+    h("div", { className: "art" }, icon(e.likes[0]), picture(e), dateBlock(e), fresh.some(f => f.id === e.id) ? h("span", { className: "new" }, "New") : null),
     h("div", { className: "body" }, h("h3", null, titleLink(e)), h("p", { className: "when" }, e.date ? h("span", { className: "hide" }, longDay(e.date) + ", ") : null, e.date ? times(e) : e.pattern || "Ask for dates"), h("p", { className: "meta" }, basics(e)),
       because ? h("p", { className: "because" }, icon(because[0]), h("span", null, because[1])) : null, access(e)),
     e.date ? goBtn(e, true) : null);
@@ -200,7 +202,7 @@ function eventPage() {
         e.checkNote && h("p", { className: "note" }, e.checkNote),
         e.date && !over(e) ? goBtn(e) : null, url && outLink(url, "Go to the source page"), tickets && tickets !== url ? outLink(tickets, "Tickets and booking") : null),
       h("div", { className: "story" },
-        h("section", { className: "panelbox" }, h("h2", null, "About"), h("p", null, e.summary || "The organiser has not written a description. Their page may say more."), /…$/.test(e.summary) && h("p", { className: "meta" }, "This is a short version. The source page has the rest."), tip && h("p", { className: "tip" }, tip)),
+        h("section", { className: "panelbox" }, picture(e) ? h("figure", null, picture(e), h("figcaption", { className: "meta" }, "Picture from ", listing ? h("a", { href: listing, target: "_blank", rel: "noopener noreferrer" }, e.sourceId === "sheff-events" ? e.sourceName : host(listing)) : e.sourceName)) : null, h("h2", null, "About"), h("p", null, e.summary || "The organiser has not written a description. Their page may say more."), /…$/.test(e.summary) && h("p", { className: "meta" }, "This is a short version. The source page has the rest."), tip && h("p", { className: "tip" }, tip)),
         reasons(e).length ? h("section", { className: "panelbox" }, h("h2", null, me.name ? `Why this suits you, ${me.name}` : "Why this suits you"), why(e)) : null,
         h("section", { className: "panelbox" }, h("h2", null, "Access"), me.needs.length ? [h("h3", null, "For you"), rows(me.needs)] : null, told.length ? [me.needs.length ? h("h3", null, "Also") : null, rows(told)] : null,
           silent.length ? h("p", null, h("b", null, "Not mentioned, so please ask: "), silent.map(n => NEEDS[n][1].toLowerCase()).join(", ") + ".") : null,
@@ -258,6 +260,9 @@ const upd = (k, v) => { me[k] = v; board = null; save("me", me); looks(); if (da
 const tick = (k, v, label, hint, ic) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me[k].includes(v), onchange: e => upd(k, e.target.checked ? [...me[k], v] : me[k].filter(x => x !== v)) }), ic, h("span", null, label, hint && h("small", null, hint)));
 const radio = (k, v, label) => h("label", { className: "opt" }, h("input", { type: "radio", name: k, checked: me[k] === v, onchange: () => upd(k, v) }), h("span", null, label));
 const flag = (k, label, hint) => h("label", { className: "opt switchy" }, h("span", null, label, hint && h("small", null, hint)), h("input", { type: "checkbox", role: "switch", checked: me[k], onchange: e => upd(k, e.target.checked) }));
+const alertSwitch = () => h("label", { className: "opt switchy" }, h("span", null, "Tell me about new events", h("small", null, "Also reminds you the day before. Works while Come Along is open.")), h("input", { type: "checkbox", role: "switch", checked: me.alerts, onchange: async e => {
+  const box = e.target; if (box.checked && (!("Notification" in window) || await Notification.requestPermission() !== "granted")) { box.checked = false; say("Your browser has not allowed alerts. New events will still show on your noticeboard."); return; }
+  upd("alerts", box.checked); if (box.checked) { say("Alerts are on while Come Along is open."); remind(); } } }));
 const group = (title, hint, cls, ...o) => h("fieldset", null, h("legend", null, title), hint && h("p", null, hint), h("div", { className: "opts " + cls }, o));
 const names = (list, all) => list.map(x => all.find(a => a[0] === x)?.[1]).filter(Boolean).join(", ");
 const area = d => regions.find(r => r.id === me.region)?.districts?.[d];
@@ -285,9 +290,7 @@ const STEPS = [
     now: () => [names([me.company], WITH.filter(w => w[0])), me.districts.map(d => area(d) || d).join(", ") || "Anywhere"].filter(Boolean).join(". ") },
   { key: "show", title: "What to show", hint: "You can change any of this later.", ask: () => [
       group("Events", null, "", flag("freeOnly", "Only free events", "Many groups do not list a price, so this hides a lot."), flag("sureOnly", "Only events with access information", "Hides anything marked “Ask first” for your needs."), flag("wide", "All other events too", "Gigs, walks and nights out across the city, not only those aimed at older and disabled people.")),
-      group("Alerts", null, "", h("label", { className: "opt switchy" }, h("span", null, "Tell me about new events", h("small", null, "Also reminds you the day before. Works while Come Along is open.")), h("input", { type: "checkbox", role: "switch", checked: me.alerts, onchange: async e => {
-        const box = e.target; if (box.checked && (!("Notification" in window) || await Notification.requestPermission() !== "granted")) { box.checked = false; say("Your browser has not allowed alerts. New events will still show on your noticeboard."); return; }
-        upd("alerts", box.checked); if (box.checked) { say("Alerts are on while Come Along is open."); remind(); } } })))],
+      group("Alerts", null, "", alertSwitch())],
     now: () => [me.freeOnly ? "Free events only" : "Free and paid", me.sureOnly && "access information needed", me.wide && "all city events", me.alerts ? "alerts on" : "alerts off"].filter(Boolean).join(", ") },
   { key: "looks", title: "Reading", hint: "Make Come Along comfortable to read.", later: true, ask: () => [group("Size of writing", null, "three", SIZES.map(s => radio("size", ...s))), group("Colours", null, "three", LOOKS.map(s => radio("look", ...s)))],
     now: () => `${names([me.size], SIZES)} writing, ${names([me.look], LOOKS).toLowerCase()}` }
@@ -353,15 +356,40 @@ function profile() {
   return [h("div", { className: "wrap page" }, h("section", { className: "idcard" }, photoBtn(), h("div", null, h("h1", null, me.name || "Your profile"), h("p", null, todo.length ? `${n} of ${SETUP.length} parts filled in` : "All filled in"), h("div", { className: "bars", "aria-hidden": "true" }, SETUP.map((_, i) => h("i", { className: i < n ? "on" : "" }))))),
     h("div", { className: "stats" }, h("button", { onclick: () => go("home") }, h("b", null, weekCount()), h("span", null, "for you this week")), h("button", { onclick: () => go("calendar") }, h("b", null, Object.values(going).filter(e => !over(e)).length), h("span", null, "in your calendar"))),
 
-    [["About me", ["about", "needs", "likes"]], ["My outings", ["when", "getting", "show"]], ["This device", ["looks"]]].map(([title, keys]) => [h("h2", null, title), h("ul", { className: "settings" }, keys.map(k => { const i = STEPS.findIndex(s => s.key === k), s = STEPS[i];
+    [["About me", ["about", "needs", "likes"]], ["My outings", ["when", "getting", "show"]]].map(([title, keys]) => [h("h2", null, title), h("ul", { className: "settings" }, keys.map(k => { const i = STEPS.findIndex(s => s.key === k), s = STEPS[i];
       return h("li", null, h("button", { "data-key": "edit" + k, onclick: () => { step = i; go("edit"); } }, h("span", null, h("b", null, s.title), h("small", null, s.now())), s.later || isDone(k) ? icon("next") : h("span", { className: "tag ask" }, "Add"))); }))]),
     h("p", { className: "private" }, icon("lock"), "Your profile and calendar stay on this device. We never see them."),
-    h("div", { className: "row" }, h("button", { onclick: () => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Clear everything?"), h("p", null, "This removes your profile, your picture and the events in your calendar from this device. It cannot be undone."),
-      h("div", { className: "row" }, h("button", { className: "main", onclick: () => history.back() }, "Keep them"), h("button", { onclick: wipe }, "Clear everything")))]) }, "Clear everything")))];
+    h("div", { className: "row" }, h("button", { onclick: () => go("settings") }, "Settings and privacy")))];
+}
+/// A question with a safe answer first, used before anything is removed.
+const confirmSheet = (title, text, keep, yes, act) => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, title), h("p", null, text), h("div", { className: "row" }, h("button", { className: "main", onclick: () => history.back() }, keep), h("button", { className: "danger", onclick: act }, yes)))]);
+function settings() {
+  const link = (k, i, title, note, act) => h("li", null, h("button", { "data-key": k, onclick: act }, icon(i), h("span", null, h("b", null, title), h("small", null, note)), icon("next")));
+  const fold = (title, ...o) => h("details", null, h("summary", null, title, icon("next")), h("div", null, o)), list = (...o) => h("ul", null, o.map(t => h("li", null, t)));
+  const plans = Object.keys(going).length, look = STEPS.find(s => s.key === "looks");
+  return [h("div", { className: "wrap page" }, h("h1", null, "Settings"),
+    h("h2", null, "Reading and pictures"), h("ul", { className: "settings" }, link("setlooks", "eye", "Writing size and colours", look.now(), () => editStep("looks"))),
+    h("div", { className: "opts" }, flag("pics", "Show event pictures", "Turn this off to use less data."), alertSwitch()),
+    h("h2", null, "Privacy"), h("p", { className: "private" }, icon("lock"), "No sign-up, no adverts and no tracking. What you tell us stays on this device."),
+    h("div", { className: "panelbox folds" },
+      fold("What is kept on this device", list(me.set ? `Your profile${me.name ? " for " + me.name : ""}: the answers you gave us` : "Your reading choices", photo ? "Your profile picture" : "No profile picture", `Your calendar: ${count(plans, "saved event")}`, "Which events you have already seen, so we can mark new ones", "A copy of the site, so it opens without a signal"), h("p", null, "Anyone who uses this device and browser can see these. They do not appear on your other devices.")),
+      fold("What other websites can see", h("p", null, "Your name, needs, age, gender and other answers are never sent to anyone. Like any website, showing you a page means your device contacts these services, and they can see its internet address:"), list("GitHub, which hosts Come Along", "OpenStreetMap, when a map is on screen", "Sheffield Events, when its event pictures are on screen. You can turn pictures off above"), h("p", null, "Links to organisers, tickets and directions open other websites, which have their own privacy rules.")),
+      fold("If you share an event", h("p", null, "“Invite a friend” sends only the event and its link. Nothing from your profile is included."))),
+    h("h2", null, "Your data"), h("ul", { className: "settings" },
+      link("setprofile", "you", "Change my profile", "See or change any answer", () => go("profile")),
+      link("setcopy", "down", "Download my data", "A file with everything kept on this device", copyData),
+      link("setplans", "calendar", "Empty my calendar", plans ? count(plans, "saved event") : "Nothing saved", () => plans ? confirmSheet("Empty your calendar?", `This removes ${count(plans, "saved event")} from this device. It cannot be undone.`, "Keep them", "Empty my calendar", () => { going = {}; save("going", going); board = null; history.back(); draw(); say("Your calendar is empty."); }) : say("Your calendar is already empty."))),
+    h("h2", null, "Delete my account"), h("p", null, "Your account only exists on this device, so deleting it here removes it completely and straight away."),
+    h("div", { className: "row" }, h("button", { className: "danger big", "data-key": "delete", onclick: () => confirmSheet("Delete your account?", "This removes your profile, your picture and the events in your calendar from this device. It cannot be undone.", "Keep my account", "Delete my account", wipe) }, "Delete my account")))];
+}
+function copyData() {
+  const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify({ profile: me, picture: photo, calendar: Object.values(going), seenEvents: load("seen", []), reminders: load("reminded", []) }, null, 2)], { type: "application/json" })), download: "my-come-along-data.json" });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say("Your data has been downloaded.");
 }
 function wipe() {
+  if ("caches" in window) caches.keys().then(k => k.forEach(n => caches.delete(n))).catch(() => {});
   try { ["me", "going", "seen", "reminded", "photo"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
-  me = { ...DEFAULT }; going = {}; photo = ""; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Cleared.");
+  me = { ...DEFAULT }; going = {}; photo = ""; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Your account has been deleted.");
 }
 function edit() {
   const s = STEPS[step] || STEPS[0];
@@ -535,15 +563,15 @@ async function poll() {
 
 // ---------- Frame ----------
 function looks() { document.documentElement.dataset.size = me.size; document.documentElement.dataset.look = me.look; }
-const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage };
-const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile" };
+const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage, settings };
+const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile", settings: "Settings" };
 function draw() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   document.body.dataset.view = view;
   main.replaceChildren(...VIEWS[view]().flat(9).filter(Boolean));
   startMap(); tally();
   const title = view === "event" ? eventById(current)?.title : TITLES[view]; document.title = (title ? title + " · " : "") + "Come Along";
-  document.querySelectorAll("header [data-view]").forEach(b => b.dataset.view === (view === "edit" ? "profile" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  document.querySelectorAll("header [data-view]").forEach(b => b.dataset.view === (view === "edit" ? (STEPS[step]?.later ? "settings" : "profile") : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.getElementById("me").replaceChildren(h("span", null, me.name || "My profile"), avatar());
   document.getElementById("place").textContent = data.regionName;
   const bad = data.sources.filter(s => !s.ok);
@@ -562,7 +590,7 @@ function openEvent(e) { if (view === "find") lastPicks = picks; current = e.id; 
 /// Reads the address, for links opened in a new tab or sent by a friend.
 function fromHash() {
   const at = location.hash.slice(1), id = at.match(/^event\/(\w+)$/)?.[1];
-  return id ? { v: "event", id } : { v: ["find", "calendar", "profile"].includes(at) ? at : "home" };
+  return id ? { v: "event", id } : { v: ["find", "calendar", "profile", "settings"].includes(at) ? at : "home" };
 }
 history.scrollRestoration = "manual";
 addEventListener("popstate", e => {

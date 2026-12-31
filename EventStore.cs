@@ -132,6 +132,7 @@ public class EventStore(Sources sources, Geocoder places, IWebHostEnvironment en
                 if (twin.Start == null && e.Start != null) { twin.Start = e.Start; twin.End = e.End; }
                 else if (e.Start != null && twin.Start != e.Start) twin.CheckNote = $"Another listing gives a different start time ({e.Start}). Please check before you set off.";
                 if (twin.Phone == "") twin.Phone = e.Phone;
+                if (twin.Image == "" && e.Image != "") { twin.Image = e.Image; twin.Listing = e.Listing; }
                 if (twin.Price == "unknown") { twin.Price = e.Price; twin.PriceText = e.PriceText; }
                 if (twin.District == "") { twin.District = e.District; if (!Regex.IsMatch(twin.Address, @"\bS\d") && e.Address != "") twin.Address = e.Address; }
             }

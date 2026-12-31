@@ -31,6 +31,8 @@ public class Event
     /// The page we found it on, when that is not the organiser's own, and where to book.
     public string Listing { get; set; } = "";
     public string Tickets { get; set; } = "";
+    /// The event's own picture, shown straight from the listing site and credited to it. Never a stock photo.
+    public string Image { get; set; } = "";
     public string SourceId { get; set; } = "";
     public string SourceName { get; set; } = "";
     public string Kind { get; set; } = "other";

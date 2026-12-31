@@ -54,6 +54,8 @@ public static class SelfTest
         Is("library kept", N("Totley Library/CRIC"), "Totley Library");
         Is("stray web code removed", Sources.Clean("= 17\" style=\"display: none\" class=\"btn\">Live stats"), "Live stats");
         Is("plain description kept", Sources.Clean("Tea, cake and a chat."), "Tea, cake and a chat.");
+        List<Event> pics = [new() { Title = "A", Image = "https://m/Poster.jpg" }, new() { Title = "B", Image = "https://m/unsplash-43AGGcjA5tA-1200x675.jpg" }, new() { Title = "C", Image = "http://m/x.jpg" }, .. "DEF".Select(c => new Event { Title = c.ToString(), Image = "https://m/filler.jpg" })];
+        Sources.OwnPictures(pics); Is("only the event's own picture is kept", string.Join("|", pics.Select(p => p.Image)), "https://m/Poster.jpg|||||");
         Is("climbing", A("wheelchair", "Sheffield Bouldering"), "no");
         Console.WriteLine($"{passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;
