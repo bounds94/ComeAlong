@@ -34,14 +34,14 @@ const ICONS = {
   other: "M12 4l2.300 5 5.700.600-4.200 3.800 1.200 5.600-5-2.900L7 19l1.200-5.600L4 9.600 9.700 9z",
   wheel: "M10 5.500a1.500 1.500 0 1 1-.01 0M10 9v5h5l2 5M10 11h4M7.500 12a4.500 4.500 0 1 0 6 6", seat: "M7 4v9h9v7M7 13v7M7 9h7", hands: "M8 13V6a1.500 1.500 0 0 1 3 0v5M11 6V4.500a1.500 1.500 0 0 1 3 0V11M14 6.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7S7 19 5 14.500c-.6-1.500 1.500-2.500 3 0",
   ear: "M7 10a5 5 0 0 1 10 0c0 4-4 4-4 7a3 3 0 0 1-5 2M10 10a2 2 0 0 1 4 0", eye: "M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM14.500 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", mind: "M9 20v-3H7v-3l-2-1 2-3c0-4 3-6 6-6s6 2.500 6 6c0 3-2 4-2 6v4M11 9a2 2 0 1 1 2 2v1.500", leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8",
-  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
+  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", camera: "M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
 };
 
 // Everything personal stays in this browser. Nothing here is ever sent to the server.
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { say("Your browser would not save that."); } };
 const old = load("me", {});
-let me = { ...DEFAULT, ...old, v: old.v || (old.set ? 0 : 1) }, going = load("going", {}), data = null, regions = [];
+let me = { ...DEFAULT, ...old, v: old.v || (old.set ? 0 : 1) }, going = load("going", {}), photo = load("photo", ""), data = null, regions = [];
 let view = "home", step = 0, fresh = [], picked = null, homeDay = null, month = null, shown = 20, current = null, board = null, boardSize = 0;
 let find = { q: "", when: "", day: "", price: "", need: "", like: "", mine: true }, asMap = false, mapAt = null, map = null, moreFilters = false;
 const main = document.getElementById("main"), sheet = document.getElementById("sheet");
@@ -296,7 +296,21 @@ const FILLED = { about: () => me.name || me.age || me.gender, needs: () => me.ne
 const isDone = k => me.done.includes(k) || !!FILLED[k]?.();
 const markDone = k => { if (!me.done.includes(k)) me.done = [...me.done, k]; };
 const editStep = k => { step = STEPS.findIndex(s => s.key === k); go("edit"); };
-const avatar = () => h("span", { className: "avatar", "aria-hidden": "true" }, me.name ? [...me.name][0].toUpperCase() : icon("you"));
+const avatar = () => h("span", { className: "avatar", "aria-hidden": "true" }, photo ? h("img", { src: photo, alt: "" }) : me.name ? [...me.name][0].toUpperCase() : icon("you"));
+/// The big profile circle. The picture is shrunk here and kept on this device, like everything else in the profile.
+const photoBtn = () => h("button", { className: "photo", "data-key": "photo", "aria-label": photo ? "Change your picture" : "Add your picture", onclick: () => photo ? showSheet(photoSheet) : picker.click() }, avatar(), h("span", { className: "cam" }, icon("camera")));
+const photoSheet = () => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Your picture"), h("p", null, "Only you can see it. It stays on this device."),
+  h("div", { className: "row" }, h("button", { className: "main", onclick: () => { picker.click(); history.back(); } }, "Choose another"), h("button", { onclick: () => { setPhoto(""); history.back(); say("Picture removed."); } }, "Remove picture"), h("button", { className: "plain", onclick: () => history.back() }, "Cancel")))];
+function setPhoto(p) { photo = p; save("photo", p); const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); }
+const picker = h("input", { type: "file", accept: "image/*", hidden: true, onchange: async () => {
+  const file = picker.files[0]; picker.value = ""; if (!file) return;
+  try {
+    const pic = await createImageBitmap(file), side = Math.min(pic.width, pic.height), c = h("canvas", { width: 400, height: 400 }), g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 400, 400); g.drawImage(pic, (pic.width - side) / 2, (pic.height - side) / 2, side, side, 0, 0, 400, 400); pic.close();
+    say("Picture added."); setPhoto(c.toDataURL("image/jpeg", .85));
+  } catch { say("Sorry, that picture could not be opened. Please try another one."); }
+} });
+document.body.append(picker);
 /// The visitor's own answers as buttons. Each one opens the question it came from.
 function aboutMe() {
   const chip = (k, i, t) => h("button", { className: "fact", "data-key": "fact" + k + t, "aria-label": `${t}. Change this`, onclick: () => editStep(k) }, icon(i), t);
@@ -329,18 +343,18 @@ function toStep(n) { step = n; keepPlace(); history.pushState({ v: "start", step
 function finish() { me.set = me.set || step > 0; me.v = 1; me.met = true; save("me", me); homeDay = null; go("home"); }
 function profile() {
   const todo = SETUP.filter(s => !isDone(s.key)), n = SETUP.length - todo.length;
-  return [h("div", { className: "wrap page" }, h("section", { className: "idcard" }, avatar(), h("div", null, h("h1", null, me.name || "Your profile"), h("p", null, todo.length ? `${n} of ${SETUP.length} parts filled in` : "All filled in"), h("div", { className: "bars", "aria-hidden": "true" }, SETUP.map((_, i) => h("i", { className: i < n ? "on" : "" }))))),
+  return [h("div", { className: "wrap page" }, h("section", { className: "idcard" }, photoBtn(), h("div", null, h("h1", null, me.name || "Your profile"), h("p", null, todo.length ? `${n} of ${SETUP.length} parts filled in` : "All filled in"), h("div", { className: "bars", "aria-hidden": "true" }, SETUP.map((_, i) => h("i", { className: i < n ? "on" : "" }))))),
     h("div", { className: "stats" }, h("button", { onclick: () => go("home") }, h("b", null, weekCount()), h("span", null, "for you this week")), h("button", { onclick: () => go("calendar") }, h("b", null, Object.values(going).filter(e => !over(e)).length), h("span", null, "in your calendar"))),
 
     [["About me", ["about", "needs", "likes"]], ["My outings", ["when", "getting", "show"]], ["This device", ["looks"]]].map(([title, keys]) => [h("h2", null, title), h("ul", { className: "settings" }, keys.map(k => { const i = STEPS.findIndex(s => s.key === k), s = STEPS[i];
       return h("li", null, h("button", { "data-key": "edit" + k, onclick: () => { step = i; go("edit"); } }, h("span", null, h("b", null, s.title), h("small", null, s.now())), s.later || isDone(k) ? icon("next") : h("span", { className: "tag ask" }, "Add"))); }))]),
     h("p", { className: "private" }, icon("lock"), "Your profile and calendar stay on this device. We never see them."),
-    h("div", { className: "row" }, h("button", { onclick: () => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Clear everything?"), h("p", null, "This removes your profile and the events in your calendar from this device. It cannot be undone."),
+    h("div", { className: "row" }, h("button", { onclick: () => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Clear everything?"), h("p", null, "This removes your profile, your picture and the events in your calendar from this device. It cannot be undone."),
       h("div", { className: "row" }, h("button", { className: "main", onclick: () => history.back() }, "Keep them"), h("button", { onclick: wipe }, "Clear everything")))]) }, "Clear everything")))];
 }
 function wipe() {
-  try { ["me", "going", "seen", "reminded"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
-  me = { ...DEFAULT }; going = {}; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Cleared.");
+  try { ["me", "going", "seen", "reminded", "photo"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
+  me = { ...DEFAULT }; going = {}; photo = ""; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Cleared.");
 }
 function edit() {
   const s = STEPS[step] || STEPS[0];
@@ -376,7 +390,7 @@ function home() {
   const today = on(homeDay).sort((a, b) => score(b) - score(a)), some = today.slice(0, 4).sort(byTime);
   const hello = `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}`;
   return [h("div", { className: "wrap page homepage" },
-    h("section", { className: "cover" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "who" }, avatar(),
+    h("section", { className: "cover" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "who" }, photoBtn(),
       h("div", null, h("h1", null, me.name || hello), h("p", null, personal ? `${me.name ? hello + ". " : ""}${all.length ? `${count(all.length, "event")} for you this week.` : "Nothing fits your profile this week. Try adding more days or areas."}` : "Tell us a little about yourself and this page will fill with things that suit you.")),
       h("button", { className: personal ? "" : "main", onclick: () => go(personal ? "profile" : "start") }, personal ? "Edit my profile" : "Set up my profile"))),
     h("div", { className: "wall" },
