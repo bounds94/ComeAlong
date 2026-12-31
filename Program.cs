@@ -34,7 +34,7 @@ app.Use((ctx, next) =>
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/data/regions.json", (EventStore s) => s.Regions.Select(r => new { r.Id, r.Name }));
+app.MapGet("/data/regions.json", (EventStore s) => s.Regions.Select(r => new { r.Id, r.Name, r.Districts }));
 app.MapGet("/data/{region}.json", (string region, EventStore s) => s.Get(region) is { } snap ? Results.Ok(snap)
     : s.Regions.Any(r => r.Id == region) ? Results.StatusCode(503) : Results.NotFound());
 // At most one real fetch every 10 minutes, however often this is pressed.

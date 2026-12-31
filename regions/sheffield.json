@@ -1,6 +1,7 @@
 {
   "id": "sheffield",
   "name": "Sheffield",
+  "districts": { "S1": "City centre", "S2": "Manor and Arbourthorne", "S3": "Burngreave and Kelham", "S4": "Pitsmoor", "S5": "Firth Park", "S6": "Hillsborough and Walkley", "S7": "Nether Edge", "S8": "Woodseats and Norton", "S9": "Darnall and Tinsley", "S10": "Broomhill and Crookes", "S11": "Ecclesall and Hunters Bar", "S12": "Intake and Gleadless", "S13": "Handsworth and Woodhouse", "S14": "Gleadless Valley", "S17": "Dore and Totley", "S18": "Dronfield", "S20": "Mosborough and Crystal Peaks", "S21": "Eckington and Killamarsh", "S25": "Dinnington", "S26": "Aston and Swallownest", "S35": "Chapeltown and Grenoside", "S36": "Stocksbridge", "S60": "Rotherham centre", "S61": "Kimberworth", "S62": "Rawmarsh", "S65": "East Rotherham", "S66": "Wickersley and Maltby" },
   "daysAhead": 35,
   "box": [-1.80, 53.50, -1.25, 53.25],
   "sources": [

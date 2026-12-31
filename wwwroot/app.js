@@ -1,20 +1,50 @@
 "use strict";
 const NEEDS = {
-  wheelchair: ["I use a wheelchair or scooter", "Wheelchair"], walking: ["I can't walk or stand for long", "Not much walking"],
-  deaf: ["I am Deaf or use sign language", "Deaf"], hearing: ["I am hard of hearing", "Hard of hearing"],
-  sight: ["I am blind or have sight loss", "Sight loss"], dementia: ["Dementia or memory problems", "Dementia"], calm: ["I need somewhere calm and quiet", "Calm and quiet"]
+  wheelchair: ["I use a wheelchair or scooter", "Wheelchair", "wheel"], walking: ["I can't walk or stand for long", "Not much walking", "seat"],
+  deaf: ["I am Deaf or use sign language", "Deaf", "hands"], hearing: ["I am hard of hearing", "Hard of hearing", "ear"],
+  sight: ["I am blind or have sight loss", "Sight loss", "eye"], dementia: ["Dementia or memory problems", "Dementia", "mind"], calm: ["I need somewhere calm and quiet", "Calm and quiet", "leaf"]
 };
 const WORDS = { yes: "Yes", likely: "Probably", ask: "Ask first", no: "Not suited" };
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const DEFAULT = { set: false, region: "sheffield", needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, size: "normal", look: "light" };
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], WEEK = [1, 2, 3, 4, 5, 6, 0];
+// Worked out from the title and the organiser's category. The first match sets the picture on the card.
+const LIKES = {
+  support: ["Support and advice", /memory|dementia|support|peer |advice|carers|stroke|low vision|mindful|hearing group|deafblind|pigmentosa|seeing changes/i],
+  games: ["Games and quizzes", /bingo|quiz|\bgames?\b|chess|snooker|showdown/i],
+  music: ["Music and singing", /music|\bsing|choir|concert|\bgigs?\b|tribute|sounds on/i],
+  move: ["Exercise and dance", /exercise|tai chi|\bdanc(e|ing)\b|physio|yoga|tennis|curling|boulder|skating|shooting|pilates|sports|sporting|swim|running/i],
+  craft: ["Arts and crafts", /craft|knit|\bart\b|creat|paint|drawing|sewing|vision board/i],
+  stage: ["Film and theatre", /captioned|film|cinema|theatre|relaxed|comedy/i],
+  food: ["Meals together", /lunch|souper|supper|breakfast|\bmeal|food/i],
+  walks: ["Walks and nature", /\bwalk|nature|garden|ramble/i],
+  learn: ["Books and learning", /\bbooks?\b|writing|library|workshop|\btalk\b|\btours?\b|history/i],
+  coffee: ["Coffee and company", /coffee|cuppa|\btea\b|natter|welcom|social|drop.?in|caf[eé]|friendship|living room|community group|community hub/i]
+};
+const GENDERS = [["woman", "Woman"], ["man", "Man"], ["nonbinary", "Non-binary"], ["other", "Another way"], ["", "Prefer not to say"]];
+const AGES = [["u50", "Under 50", 18, 49], ["50", "50 to 64", 50, 64], ["65", "65 to 79", 65, 79], ["80", "80 or over", 80, 120], ["", "Prefer not to say", 0, 200]];
+const WITH = [["own", "Usually on my own"], ["friend", "With a friend or family"], ["carer", "With a carer or support worker"], ["", "It varies"]];
+const PARTS = [["morning", "Morning", "Before 12"], ["afternoon", "Afternoon", "12 to 5"], ["evening", "Evening", "After 5"]];
+const SIZES = [["normal", "Normal"], ["large", "Large"], ["huge", "Very large"]], LOOKS = [["light", "Light"], ["dark", "Dark"], ["contrast", "Yellow on black"]];
+const DEFAULT = { v: 1, set: false, region: "sheffield", name: "", age: "", gender: "", company: "", likes: [], needs: [], days: [], parts: [], districts: [], freeOnly: false, sureOnly: false, wide: false, alerts: false, size: "normal", look: "light" };
+
+const ICONS = {
+  support: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", games: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01",
+  music: "M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", move: "M14 5.500a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0zM5 11l5-2 4 1 2 3h4M12 10l-2 5 4 2v4M9.500 16L6 20",
+  craft: "M4 20l1-5L16 4l4 4L9 19zM13 7l4 4", stage: "M4 6h16v12H4zM8 6v12M16 6v12M4 12h4M16 12h4", food: "M7 4v16M4 4v5a3 3 0 0 0 6 0V4M17 20V4c-3 1-4 4-4 8h4",
+  walks: "M12 21v-7M12 14c-5 0-7-3-6-6 1-4 4-5 6-5s5 1 6 5c1 3-1 6-6 6zM12 14l3-4", learn: "M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14", coffee: "M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.500 2.500 0 0 1 0 5h-1M9 3v2M13 3v2",
+  other: "M12 4l2.300 5 5.700.600-4.200 3.800 1.200 5.600-5-2.900L7 19l1.200-5.600L4 9.600 9.700 9z",
+  wheel: "M10 5.500a1.500 1.500 0 1 1-.01 0M10 9v5h5l2 5M10 11h4M7.500 12a4.500 4.500 0 1 0 6 6", seat: "M7 4v9h9v7M7 13v7M7 9h7", hands: "M8 13V6a1.500 1.500 0 0 1 3 0v5M11 6V4.500a1.500 1.500 0 0 1 3 0V11M14 6.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7S7 19 5 14.500c-.6-1.500 1.500-2.500 3 0",
+  ear: "M7 10a5 5 0 0 1 10 0c0 4-4 4-4 7a3 3 0 0 1-5 2M10 10a2 2 0 0 1 4 0", eye: "M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM14.500 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", mind: "M9 20v-3H7v-3l-2-1 2-3c0-4 3-6 6-6s6 2.500 6 6c0 3-2 4-2 6v4M11 9a2 2 0 1 1 2 2v1.500", leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8",
+  pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
+};
 
 // Everything personal stays in this browser. Nothing here is ever sent to the server.
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { say("Your browser would not save that."); } };
-let me = { ...DEFAULT, ...load("me", {}) }, going = load("going", {}), data = null, regions = [];
-let view = "week", fresh = [], picked = null, month = null, shown = 20;
-let find = { q: "", when: "", day: "", price: "", need: "profile" }, asMap = false, mapAt = null, map = null;
-const main = document.getElementById("main");
+const old = load("me", {});
+let me = { ...DEFAULT, ...old, v: old.v || (old.set ? 0 : 1) }, going = load("going", {}), data = null, regions = [];
+let view = "home", step = 0, fresh = [], picked = null, homeDay = null, month = null, shown = 20, opened = null;
+let find = { q: "", when: "", day: "", price: "", need: "profile", like: "" }, asMap = false, mapAt = null, map = null, moreFilters = false;
+const main = document.getElementById("main"), sheet = document.getElementById("sheet");
 
 function h(tag, props, ...kids) {
   const n = document.createElement(tag);
@@ -27,8 +57,12 @@ function h(tag, props, ...kids) {
   n.append(...kids.flat(9).filter(x => x != null && x !== false && x !== ""));
   return n;
 }
-let sayT; function say(t) { const s = document.getElementById("status"); s.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => s.textContent = "", 6000); }
-
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.classList.add("i"); p.setAttribute("d", ICONS[name]); s.append(p); return s;
+}
+let sayT; function say(t) { const s = document.getElementById("status"); if (sheet.open) sheet.append(s); else document.body.append(s); s.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => s.textContent = "", 5000); }
+const count = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 // Dates are plain yyyy-mm-dd strings, handled at midday UTC so clocks changing never shifts a day.
 const D = s => new Date(s + "T12:00:00Z"), iso = d => d.toISOString().slice(0, 10);
 const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
@@ -40,12 +74,31 @@ const times = e => !e.start ? "Time not listed" : clock(e.start) + (e.end ? " to
 const part = e => !e.start ? null : e.start < "12:00" ? "morning" : e.start < "17:00" ? "afternoon" : "evening";
 const safe = u => /^https?:\/\//i.test(u) ? u : null;
 
+// ---------- What suits you ----------
+/// Reads what the listing itself says about who it is for. Nothing is assumed when it says nothing.
+function sort(e) {
+  const words = `${e.title} ${e.kind.replace(/-/g, " ")}`, all = Object.keys(LIKES).filter(k => LIKES[k][1].test(words));
+  e.likes = all.length ? all : ["other"];
+  const only = w => new RegExp(`\\bfor ${w}\\b|(?<!working )\\b${w}(['’]s|s['’])\\b|\\b${w}[- ]only\\b|^${w} aged`, "i").test(e.title);
+  e.for = only("(women|ladies)") ? "woman" : only("men") ? "man" : null;
+  const t = `${e.title} ${e.summary}`; let m;
+  e.ages = (m = t.match(/\b([2-4])0s\s*(?:and|&|to|-|–)\s*([2-6])0s\b/)) ? [+m[1] * 10, +m[2] * 10 + 9]
+    : (m = t.match(/\bage[sd]? (\d\d) (?:to|-) (\d\d)\b/i)) ? [+m[1], +m[2]]
+    : (m = t.match(/\b(?:aged|ages|over) ?(\d\d)\b|\b(\d\d)\+/i)) ? [+(m[1] || m[2]), 200] : null;
+  return e;
+}
 function fits(e, needs) {
   return needs.every(n => { const s = e.access[n]?.status ?? "ask"; return s !== "no" && !(me.sureOnly && s === "ask"); });
 }
+function forMe(e) {
+  if (e.for && (me.gender === "woman" || me.gender === "man") && e.for !== me.gender) return false;
+  const a = AGES.find(x => x[0] === me.age); return !e.ages || !a || (a[3] >= e.ages[0] && a[2] <= e.ages[1]);
+}
 // Hide what has already finished today, allowing two hours when no end time is given.
 function over(e) {
-  if (!e.date || e.date > data.today || !e.start) return e.date ? e.date < data.today : false;
+  if (!e.date || e.date > data.today) return false;
+  if (e.date < data.today) return true;
+  if (!e.start) return false;
   const now = new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
   const end = e.end > e.start ? e.end : e.start >= "22:00" ? "23:59" : String(+e.start.slice(0, 2) + 2).padStart(2, "0") + e.start.slice(2);
   return end < now;
@@ -53,48 +106,83 @@ function over(e) {
 function matches(e, needs = me.needs) {
   if (over(e)) return false;
   if (!me.wide && !e.core) return false;
-  if (!fits(e, needs)) return false;
+  if (!fits(e, needs) || !forMe(e)) return false;
   if (me.freeOnly && e.price !== "free") return false;
   if (e.date && me.days.length && !me.days.includes(D(e.date).getUTCDay())) return false;
   const p = part(e); if (me.parts.length && p && !me.parts.includes(p)) return false;
   if (me.districts.length && !e.online && e.district && !me.districts.includes(e.district)) return false;
   return true;
 }
-// All-day drop-ins run every day, so they come after events with a set time.
-const score = e => (e.kind === "drop-in" ? -1 : 0) + me.needs.reduce((t, n) => t + ({ yes: 2, likely: 1 }[e.access[n]?.status] || 0), 0);
+// Interests change the order, and never hide anything. All-day drop-ins come after events with a set time.
+const liked = e => e.likes.some(l => me.likes.includes(l));
+const score = e => (e.kind === "drop-in" ? -1 : 0) + (liked(e) ? 3 : 0) + (me.company === "own" && e.likes.some(l => ["coffee", "food", "support"].includes(l)) ? 1 : 0)
+  + me.needs.reduce((t, n) => t + ({ yes: 2, likely: 1 }[e.access[n]?.status] || 0), 0);
+const byTime = (a, b) => (a.date + (a.start || "99")).localeCompare(b.date + (b.start || "99"));
 
-// ---------- Event card ----------
-function card(e, opts = {}) {
-  const url = safe(e.url), needs = me.needs.length ? me.needs : Object.keys(NEEDS), on = !!going[e.id];
-  const access = list => h("ul", { className: "access" }, list.map(n => { const a = e.access[n] || { status: "ask", why: "" }; return h("li", null, h("span", { className: "tag " + a.status }, WORDS[a.status]), h("span", null, h("b", null, NEEDS[n][1] + ": "), a.why)); }));
-  const place = [e.venue, e.address && !e.address.toLowerCase().startsWith((e.venue || "?").toLowerCase()) ? e.address : e.venue ? e.address.slice(e.venue.length).replace(/^[\s,]+/, "") : e.address].filter(Boolean).join(", ");
-  const others = Object.keys(NEEDS).filter(n => !needs.includes(n));
-  return h("article", { className: "card" + (on ? " going" : ""), "aria-label": e.title },
-    e.date && h("p", { className: "when" }, (opts.day ? dayName(e.date) + ". " : "") + times(e)),
-    h("h3", null, e.title), on && h("p", null, h("b", null, "You are going")),
-    h("p", { className: "meta" }, e.online ? "Online" : place || "See the organiser's page for where"),
-    h("p", { className: "meta" }, h("b", null, e.price === "free" ? (e.priceText || "Free") : e.priceText || "Price not listed")),
-    e.summary && h("p", null, e.summary), !e.date && e.pattern && h("p", null, "When: " + e.pattern),
-    opts.more ? h("p", { className: "meta" }, `Also on ${opts.more} more ${opts.more === 1 ? "date" : "dates"}`) : null,
-    e.checkNote && h("p", { className: "note" }, e.checkNote),
-    me.needs.length ? h("div", { className: "chips" }, needs.map(n => h("span", { className: "tag " + (e.access[n]?.status || "ask") }, `${NEEDS[n][1]}: ${WORDS[e.access[n]?.status || "ask"].toLowerCase()}`))) : null,
-    h("details", null, h("summary", null, "Access details"), access(me.needs.length ? [...needs, ...others] : needs),
-      h("p", null, "“Yes” comes from the organiser. “Probably” is our guess from the type of event. Please check before you travel.")),
-    h("div", { className: "row" },
-      e.date && h("button", { className: on ? "" : "main", onclick: () => toggle(e) }, on ? "I can't go now" : "I'd like to go"),
-      e.phone && h("a", { href: "tel:" + e.phone.replace(/\s/g, "") }, "Ring " + e.phone),
-      url && h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, "Organiser's page"),
-      h("button", { className: "plain", onclick: () => invite(e) }, "Invite a friend"),
-      "speechSynthesis" in window && h("button", { className: "plain", onclick: () => read(e) }, "Read aloud"),
-      on && e.date && h("button", { className: "plain", onclick: () => ics(e) }, "Add to phone calendar")),
-    h("p", { className: "meta" }, h("small", null, "Listed by " + e.sourceName)));
+// ---------- Event card and details ----------
+const status = (e, n) => e.access[n]?.status || "ask";
+const cost = e => e.price === "free" ? (e.priceText || "Free") : e.priceText || "Price not listed";
+const tile = k => h("span", { className: "tile k-" + k }, icon(k));
+const place = e => [e.venue, e.address && !e.address.toLowerCase().startsWith((e.venue || "?").toLowerCase()) ? e.address : e.venue ? e.address.slice(e.venue.length).replace(/^[\s,]+/, "") : e.address].filter(Boolean).join(", ");
+const only = e => e.for ? h("span", { className: "tag plain" }, e.for === "woman" ? "For women" : "For men") : null;
+const chips = e => me.needs.map(n => h("span", { className: "tag " + status(e, n) }, `${NEEDS[n][1]}: ${WORDS[status(e, n)].toLowerCase()}`));
+function goBtn(e, big) {
+  const on = !!going[e.id];
+  return h("button", { className: "go" + (on ? " on" : "") + (big ? " main" : ""), "data-key": (big ? "big" : "go") + e.id, "aria-pressed": String(on), "aria-label": `I'd like to go to ${e.title}`, onclick: () => toggle(e) }, icon(on ? "tick" : "plus"), h("span", null, on ? "Going" : big ? "I'd like to go" : "I'll go"));
 }
+function card(e, opts = {}) {
+  return h("article", { className: "card" + (going[e.id] ? " going" : "") }, tile(e.likes[0]),
+    h("div", { className: "body" },
+      h("p", { className: "when" }, e.date ? (opts.day ? dayShort(e.date) + ", " : "") + times(e) : e.pattern || "Ask for dates"),
+      h("h3", null, h("button", { className: "open", "data-key": "open" + e.id, onclick: () => details(e) }, e.title)),
+      h("p", { className: "meta" }, e.online ? "Online" : e.venue || e.address || "See the organiser's page"),
+      opts.more ? h("p", { className: "meta" }, `Also on ${count(opts.more, "more date")}`) : null,
+      h("div", { className: "chips" }, h("span", { className: "tag plain" }, cost(e)), only(e), chips(e))),
+    e.date ? goBtn(e) : null);
+}
+const dayShort = s => s === data.today ? "Today" : s === add(data.today, 1) ? "Tomorrow" : fmt(s, { weekday: "short", day: "numeric", month: "short" });
+function details(e) { showSheet(() => detailView(e)); opened = e; }
+function detailView(e) {
+  const url = safe(e.url), needs = [...me.needs, ...Object.keys(NEEDS).filter(n => !me.needs.includes(n))];
+  const line = (i, ...t) => h("li", null, icon(i), h("span", null, t));
+  return [h("div", { className: "sheethead k-" + e.likes[0] }, closeBtn(), h("span", { className: "tile k-" + e.likes[0] }, icon(e.likes[0])), h("h2", { id: "sheet-title" }, e.title), h("div", { className: "chips" }, only(e))),
+    h("div", { className: "sheetbody" },
+      h("ul", { className: "facts" }, line("clock", h("b", null, e.date ? longDay(e.date) : e.pattern || "Dates not published"), e.date ? h("br") : "", e.date ? times(e) : ""), line("pin", e.online ? "Online" : place(e) || "See the organiser's page for where"), line("coin", cost(e))),
+      e.checkNote && h("p", { className: "note" }, e.checkNote),
+      h("div", { className: "row" }, e.date && goBtn(e, true), e.phone && h("a", { className: "btn", href: "tel:" + e.phone.replace(/\s/g, "") }, "Ring " + e.phone), url && h("a", { className: "btn", href: url, target: "_blank", rel: "noopener noreferrer" }, "Organiser's page")),
+      e.summary && h("p", null, e.summary),
+      me.company === "own" ? h("p", { className: "tip" }, "Going on your own? Ring first and ask if someone can look out for you when you arrive.") : me.company === "carer" ? h("p", { className: "tip" }, "Ask the organiser if your carer or support worker can come free.") : null,
+      h("h3", null, "Access"),
+      h("ul", { className: "access" }, needs.map(n => h("li", null, icon(NEEDS[n][2]), h("div", null, h("b", null, NEEDS[n][1]), h("p", null, e.access[n]?.why || "")), h("span", { className: "tag " + status(e, n) }, WORDS[status(e, n)])))),
+      h("p", { className: "meta" }, "“Yes” comes from the organiser. “Probably” is our guess from the type of event. Please check before you travel."),
+      h("div", { className: "row" }, h("button", { onclick: () => invite(e) }, "Invite a friend"), "speechSynthesis" in window && h("button", { onclick: () => read(e) }, "Read aloud"), e.date && h("button", { onclick: () => ics(e) }, "Add to phone calendar")),
+      h("p", { className: "meta" }, "Listed by " + e.sourceName))];
+}
+
+// ---------- Sheet: slides up over the page. The phone's Back button closes it. ----------
+const closeBtn = () => h("button", { className: "round", "aria-label": "Close", onclick: () => history.back() }, icon("close"));
+let sheetFrom = null;
+function showSheet(make) {
+  sheetFrom = document.activeElement?.dataset.key; sheet.replaceChildren(...make().flat(9).filter(Boolean));
+  if (!sheet.open) { history.pushState({ v: view, step, sheet: true }, ""); sheet.showModal(); }
+  sheet.scrollTop = 0;
+}
+function hideSheet() {
+  if (!sheet.open) return; if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.body.append(document.getElementById("status")); sheet.close(); opened = null; if (!refocus(sheetFrom)) main.focus({ preventScroll: true });
+}
+const refocus = k => { const n = k && [...document.querySelectorAll("[data-key]")].find(n => n.dataset.key === k); n?.focus({ preventScroll: true }); return !!n; };
+sheet.addEventListener("cancel", e => { e.preventDefault(); history.back(); });
+sheet.addEventListener("click", e => { if (e.target === sheet) history.back(); });
+
 function toggle(e) {
-  if (going[e.id]) { delete going[e.id]; say("Removed from your calendar."); } else { going[e.id] = e; say(`Added to your calendar: ${e.title}, ${longDay(e.date)}.` + (e.checkNote ? " Remember to check it is on." : "")); }
-  save("going", going); const y = scrollY, open = document.getElementById("map") ? picks : []; draw();
+  if (going[e.id]) { delete going[e.id]; say("Removed from your calendar."); } else { going[e.id] = e; say(e.checkNote ? "Added to your calendar. Please check it is on." : "Added to your calendar."); }
+  save("going", going); const y = scrollY, key = document.activeElement?.dataset.key, open = document.getElementById("map") ? picks : []; draw();
   // Keep the same venue open beside the map.
-  if (open.length) { const same = places(mapEvents).filter(p => open.some(o => o.lat === p.lat && o.lng === p.lng)); if (same.length) pickPlace(same); }
+  if (open.length) { const same = places(mapEvents).filter(p => open.some(o => o.lat === p.lat && o.lng === p.lng)); if (same.length) pickPlace(same, true); }
   scrollTo({ top: y, behavior: "instant" });
+  if (sheet.open && opened) { const t = sheet.scrollTop, s = document.getElementById("status"); sheet.replaceChildren(...detailView(opened).flat(9).filter(Boolean), s); sheet.scrollTop = t; }
+  refocus(key);
 }
 const plain = e => `${e.title}. ${e.date ? longDay(e.date) + ". " + times(e) : e.pattern || ""}. ${e.online ? "Online" : [e.venue, e.address].filter(Boolean).join(", ")}. ${e.priceText || (e.price === "free" ? "Free" : "Price not listed")}.`;
 async function invite(e) {
@@ -104,7 +192,7 @@ async function invite(e) {
 }
 function read(e) {
   if (speechSynthesis.speaking) return speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(`${plain(e)} ${e.summary} ${me.needs.map(n => `${NEEDS[n][1]}: ${WORDS[e.access[n].status]}. ${e.access[n].why}`).join(" ")} ${e.checkNote || ""}`);
+  const u = new SpeechSynthesisUtterance(`${plain(e)} ${e.summary} ${me.needs.map(n => `${NEEDS[n][1]}: ${WORDS[status(e, n)]}. ${e.access[n]?.why || ""}`).join(" ")} ${e.checkNote || ""}`);
   u.lang = "en-GB"; u.rate = .9; speechSynthesis.speak(u);
 }
 function ics(e) {
@@ -117,58 +205,142 @@ function ics(e) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+// ---------- Profile questions, used for first set-up and for later changes ----------
+const upd = (k, v) => { me[k] = v; save("me", me); looks(); if (data) seen(true); tally(); };
+const tick = (k, v, label, hint, ic) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me[k].includes(v), onchange: e => upd(k, e.target.checked ? [...me[k], v] : me[k].filter(x => x !== v)) }), ic, h("span", null, label, hint && h("small", null, hint)));
+const radio = (k, v, label) => h("label", { className: "opt" }, h("input", { type: "radio", name: k, checked: me[k] === v, onchange: () => upd(k, v) }), h("span", null, label));
+const flag = (k, label, hint) => h("label", { className: "opt switchy" }, h("span", null, label, hint && h("small", null, hint)), h("input", { type: "checkbox", role: "switch", checked: me[k], onchange: e => upd(k, e.target.checked) }));
+const group = (title, hint, cls, ...o) => h("fieldset", null, h("legend", null, title), hint && h("p", null, hint), h("div", { className: "opts " + cls }, o));
+const names = (list, all) => list.map(x => all.find(a => a[0] === x)?.[1]).filter(Boolean).join(", ");
+const area = d => regions.find(r => r.id === me.region)?.districts?.[d];
+const STEPS = [
+  { key: "about", title: "About you", hint: "Answer as much or as little as you like.", ask: () => [
+      h("div", { className: "field" }, h("label", { for: "name" }, "What should we call you?"), h("input", { id: "name", type: "text", maxlength: "30", autocomplete: "given-name", value: me.name, oninput: e => upd("name", e.target.value.trim()) })),
+      group("Your age", "Some groups are for certain ages. We leave out the ones that aren't for you.", "pills", AGES.map(a => radio("age", a[0], a[1]))),
+      group("Your gender", "Used for women-only and men-only sessions. Everything else is shown to everyone.", "pills", GENDERS.map(g => radio("gender", ...g)))],
+    now: () => [me.name, names([me.age], AGES.filter(a => a[0])), names([me.gender], GENDERS.filter(g => g[0]))].filter(Boolean).join(", ") || "Not filled in" },
+  { key: "needs", title: "Your needs", hint: "Choose any that apply. We hide events that would not suit you, and show the access details that matter to you.", ask: () => [
+      group("What should we take into account?", null, "", Object.entries(NEEDS).map(([k, v]) => tick("needs", k, v[0], null, h("span", { className: "tile k-need" }, icon(v[2])))))],
+    now: () => me.needs.map(n => NEEDS[n][1]).join(", ") || "None chosen" },
+  { key: "likes", title: "What you enjoy", hint: "We put these first. You will still see everything else.", ask: () => [
+      group("Pick a few favourites", null, "tiles", Object.entries(LIKES).reverse().map(([k, v]) => tick("likes", k, v[0], null, tile(k))))],
+    now: () => me.likes.map(l => LIKES[l]?.[0]).filter(Boolean).join(", ") || "None chosen" },
+  { key: "when", title: "When suits you", hint: "Leave these blank if any time is fine.", ask: () => [
+      group("Days", null, "days", WEEK.map(d => tick("days", d, DAYS[d]))),
+      group("Time of day", null, "three", PARTS.map(p => tick("parts", ...p)))],
+    now: () => `${WEEK.filter(d => me.days.includes(d)).map(d => DAYS[d]).join(", ") || "Any day"}. ${names(PARTS.map(p => p[0]).filter(p => me.parts.includes(p)), PARTS) || "Any time"}` },
+  { key: "getting", title: "Getting there", hint: "This helps us suggest places you can reach.", ask: () => {
+      const areas = [...new Set(data.events.filter(e => e.core || me.wide).map(e => e.district).filter(d => d && area(d)))].sort((a, b) => a.slice(1) - b.slice(1));
+      return [regions.length > 1 ? pick("region", "Where do you live?", me.region, regions.map(r => [r.id, r.name]), async v => { upd("region", v); await getData(); draw(); }) : null,
+        group("Who goes with you?", null, "pills", WITH.map(w => radio("company", ...w))),
+        group("Which areas can you get to?", "Leave blank for anywhere. Events with no postcode are still shown.", "", areas.map(a => tick("districts", a, area(a), a)))]; },
+    now: () => [names([me.company], WITH.filter(w => w[0])), me.districts.map(d => area(d) || d).join(", ") || "Anywhere"].filter(Boolean).join(". ") },
+  { key: "show", title: "What to show", hint: "You can change any of this later.", ask: () => [
+      group("Events", null, "", flag("freeOnly", "Only free events", "Many groups do not list a price, so this hides a lot."), flag("sureOnly", "Only events with access information", "Hides anything marked “Ask first” for your needs."), flag("wide", "All other events too", "Gigs, walks and nights out across the city, not only those aimed at older and disabled people.")),
+      group("Alerts", null, "", h("label", { className: "opt switchy" }, h("span", null, "Tell me about new events", h("small", null, "Also reminds you the day before. Works while Come Along is open.")), h("input", { type: "checkbox", role: "switch", checked: me.alerts, onchange: async e => {
+        const box = e.target; if (box.checked && (!("Notification" in window) || await Notification.requestPermission() !== "granted")) { box.checked = false; say("Your browser has not allowed alerts. New events will still show on Home."); return; }
+        upd("alerts", box.checked); if (box.checked) { say("Alerts are on while Come Along is open."); remind(); } } })))],
+    now: () => [me.freeOnly ? "Free events only" : "Free and paid", me.sureOnly && "access information needed", me.wide && "all city events", me.alerts ? "alerts on" : "alerts off"].filter(Boolean).join(", ") },
+  { key: "looks", title: "Reading", hint: "Make Come Along comfortable to read.", later: true, ask: () => [group("Size of writing", null, "three", SIZES.map(s => radio("size", ...s))), group("Colours", null, "three", LOOKS.map(s => radio("look", ...s)))],
+    now: () => `${names([me.size], SIZES)} writing, ${names([me.look], LOOKS).toLowerCase()}` }
+];
+const SETUP = STEPS.filter(s => !s.later);
+const weekCount = () => data.events.filter(e => e.date <= add(data.today, 6) && matches(e)).length;
+function tally() { const t = document.getElementById("tally"); if (t) t.textContent = `${count(weekCount(), "event")} this week`; }
+
+function start() {
+  if (step === 0) return [h("section", { className: "welcome" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "panel" },
+    h("h1", null, me.set ? "Come Along has a new look" : `Find friendly company in ${data.regionName}`),
+    h("p", { className: "lead" }, me.set ? "Your profile and calendar are still here. There are a few new questions to help us choose better." : "Groups, coffee mornings and days out for older and disabled people, with honest access information."),
+    group("Is this easy to read?", null, "three", SIZES.map(s => radio("size", ...s))),
+    h("div", { className: "row" }, h("button", { className: "main big", onclick: () => toStep(1) }, me.set ? "Update my profile" : "Set up my profile"), h("button", { className: "plain", onclick: finish }, me.set ? "Not now" : "Just look around")),
+    h("p", { className: "private" }, icon("lock"), "Your answers stay on this device. We never see them.")))];
+  const s = SETUP[step - 1], last = step === SETUP.length;
+  return [h("section", { className: "wizard" },
+    h("div", { className: "progress" }, h("p", null, `Step ${step} of ${SETUP.length}`), h("div", { className: "bars", "aria-hidden": "true" }, SETUP.map((_, i) => h("i", { className: i < step ? "on" : "" })))),
+    h("h1", null, s.title), h("p", { className: "lead" }, s.hint), s.ask(),
+    h("div", { className: "dock" }, h("div", { className: "in" }, h("button", { className: "round", "aria-label": "Back", onclick: () => history.back() }, icon("back")), h("p", { id: "tally", role: "status" }), h("button", { className: "main big", onclick: () => last ? finish() : toStep(step + 1) }, last ? "See my events" : "Next"))))];
+}
+function toStep(n) { step = n; history.pushState({ v: "start", step }, "", "#start"); draw(); toTop(); }
+function finish() { me.set = me.set || step > 0; me.v = 1; me.met = true; save("me", me); homeDay = null; go("home"); }
+function profile() {
+  const first = me.name || "Your profile";
+  return [h("div", { className: "wrap page" }, h("section", { className: "idcard" }, h("span", { className: "avatar", "aria-hidden": "true" }, me.name ? [...me.name][0].toUpperCase() : icon("support")), h("div", null, h("h1", null, first), h("p", null, `${count(weekCount(), "event")} suit you this week. You are going to ${Object.values(going).filter(e => !over(e)).length}.`))),
+    h("ul", { className: "settings" }, STEPS.map((s, i) => h("li", null, h("button", { "data-key": "edit" + s.key, onclick: () => { step = i; go("edit"); } }, h("span", null, h("b", null, s.title), h("small", null, s.now())), icon("next"))))),
+    h("p", { className: "private" }, icon("lock"), "Your profile and calendar stay on this device. We never see them."),
+    h("div", { className: "row" }, h("button", { onclick: () => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Clear everything?"), h("p", null, "This removes your profile and the events in your calendar from this device. It cannot be undone."),
+      h("div", { className: "row" }, h("button", { className: "main", onclick: () => history.back() }, "Keep them"), h("button", { onclick: wipe }, "Clear everything")))]) }, "Clear everything")))];
+}
+function wipe() {
+  try { ["me", "going", "seen", "reminded"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
+  me = { ...DEFAULT }; going = {}; fresh = []; looks(); hideSheet(); step = 0; go("start"); say("Cleared.");
+}
+function edit() {
+  const s = STEPS[step] || STEPS[0];
+  return [h("section", { className: "wizard" }, h("h1", null, s.title), h("p", { className: "lead" }, s.hint), s.ask(),
+    h("div", { className: "dock" }, h("div", { className: "in" }, h("p", { id: "tally", role: "status" }), h("button", { className: "main big", onclick: () => { me.set = true; save("me", me); history.back(); } }, "Done"))))];
+}
+
 // ---------- Screens ----------
 function byDay(list) {
-  const out = []; let last;
-  for (const e of list) { if (e.date !== last) out.push(h("h2", null, dayName(last = e.date))); out.push(card(e)); }
+  const out = []; let last, box;
+  for (const e of list) { if (e.date !== last) out.push(h("h2", null, dayName(last = e.date)), box = h("div", { className: "cards" })); box.append(card(e)); }
   return out;
 }
-function week() {
-  const end = add(data.today, 6), mine = Object.values(going).filter(e => !over(e) && e.date <= end).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  const all = data.events.filter(e => e.date <= end && matches(e)), days = [...new Set(all.map(e => e.date))];
-  // A few a day is easier to take in than everything at once. The best supported come first.
-  const some = days.flatMap(d => all.filter(e => e.date === d && !going[e.id]).sort((a, b) => score(b) - score(a)).slice(0, 4).sort((a, b) => (a.start || "99").localeCompare(b.start || "99")));
-  return [h("h1", null, "What's on this week"),
-    h("p", null, me.set ? summary() : "Friendly events and groups near you. Set up your profile to see the ones that suit you."),
-    h("div", { className: "row" }, h("button", { className: me.set ? "" : "main", onclick: () => go("profile") }, me.set ? "Change my profile" : "Set up my profile")),
-    fresh.length ? h("section", { className: "box" }, h("h3", null, fresh.length === 1 ? "1 new event suits you" : `${fresh.length} new events suit you`), fresh.slice(0, 3).map(e => card(e, { day: true })), h("button", { onclick: () => { fresh = []; draw(); } }, "I've seen these")) : null,
-    mine.length ? [h("h2", null, "You are going to"), mine.map(e => card(e, { day: true }))] : null,
-    some.length ? byDay(some) : h("p", { className: "box" }, "Nothing matches your profile this week. Try choosing more days, or look at Find events."),
-    h("div", { className: "row" }, h("button", { className: "main", onclick: () => go("find") }, `See all ${all.length} events this week and more`))];
-}
-function summary() {
-  const n = me.needs.map(x => NEEDS[x][1].toLowerCase()), d = me.days.length ? [1, 2, 3, 4, 5, 6, 0].filter(x => me.days.includes(x)).map(x => DAYS[x]).join(", ") : "any day";
-  return `Showing ${me.freeOnly ? "free " : ""}events for: ${n.join(", ") || "everyone"}. Days: ${d}.`;
+const cards = (list, o) => h("div", { className: "cards" }, list.map(e => card(e, o)));
+function home() {
+  const end = add(data.today, 6), hour = +new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).slice(0, 2);
+  const mine = Object.values(going).filter(e => !over(e)).sort(byTime), all = data.events.filter(e => e.date <= end && matches(e));
+  const used = new Set(), picks = all.filter(e => !going[e.id]).sort((a, b) => score(b) - score(a) || byTime(a, b)).filter(e => !used.has(e.title) && used.add(e.title)).slice(0, 4).sort(byTime);
+  const days = Array.from({ length: 7 }, (_, i) => add(data.today, i)), on = d => all.filter(e => e.date === d);
+  if (!homeDay || homeDay < data.today) homeDay = days.find(d => on(d).length) || data.today;
+  const today = on(homeDay).sort((a, b) => score(b) - score(a)), some = today.slice(0, 6).sort(byTime);
+  return [h("section", { className: "hero" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "wrap" }, h("div", { className: "panel" },
+      h("h1", null, `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}${me.name ? ", " + me.name : ""}`),
+      mine.length ? [h("p", null, "Your next plan"), h("button", { className: "plan", "data-key": "plan", onclick: () => details(mine[0]) }, tile(mine[0].likes[0]), h("span", null, h("b", null, mine[0].title), h("small", null, `${dayShort(mine[0].date)}, ${times(mine[0])}`)), icon("next")), mine.length > 1 ? h("button", { className: "plain", onclick: () => go("calendar") }, `See all ${mine.length} plans`) : null]
+        : [h("p", null, all.length ? `There ${all.length === 1 ? "is" : "are"} ${count(all.length, "event")} that ${all.length === 1 ? "suits" : "suit"} you this week.` : "Nothing matches your profile this week."), h("button", { className: "main", onclick: () => go(me.set ? "find" : "start") }, me.set ? "Find something to do" : "Set up my profile")]))),
+    h("div", { className: "wrap page" },
+      fresh.length ? h("section", { className: "fresh" }, h("h2", null, fresh.length === 1 ? "1 new event suits you" : `${fresh.length} new events suit you`), cards(fresh.slice(0, 3), { day: true }), h("button", { onclick: () => { fresh = []; draw(); } }, "I've seen these")) : null,
+      picks.length && me.set ? [h("h2", null, "Picked for you"), cards(picks, { day: true })] : null,
+      h("h2", null, "Your week"),
+      h("div", { className: "strip", role: "group", "aria-label": "Choose a day" }, days.map(d => { const n = on(d).length; return h("button", { "data-key": "day" + d, "aria-pressed": String(d === homeDay), "aria-label": `${longDay(d)}, ${count(n, "event")}`, onclick: () => { homeDay = d; const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); refocus("day" + d); } }, h("small", null, fmt(d, { weekday: "short" })), h("b", null, D(d).getUTCDate()), h("i", null, n || "–")); })),
+      h("h3", { className: "dayname" }, dayName(homeDay)),
+      some.length ? cards(some) : h("p", { className: "box" }, "Nothing that suits you is listed for this day. Try another day, or change your profile."),
+      h("div", { className: "row" }, today.length > some.length ? h("button", { onclick: () => { picked = homeDay; month = homeDay.slice(0, 7); go("calendar"); } }, `See all ${today.length} on this day`) : null, h("button", { className: "main", onclick: () => go("find") }, "Find more events")))];
 }
 function pick(id, label, value, opts, change) {
-  return h("div", null, h("label", { for: id }, label), h("select", { id, onchange: e => change(e.target.value) }, opts.map(([v, t]) => h("option", { value: v, selected: v === value }, t))));
+  return h("div", { className: "field" }, h("label", { for: id }, label), h("select", { id, onchange: e => change(e.target.value) }, opts.map(([v, t]) => h("option", { value: v, selected: v === value }, t))));
 }
 function findList() {
   const words = find.q.toLowerCase().split(/\s+/).filter(Boolean), needs = find.need === "profile" ? me.needs : find.need ? [find.need] : [];
-  const ok = e => (find.need === "profile" ? matches(e) : (me.wide || e.core) && !over(e) && fits(e, needs)) && (!find.price || e.price === find.price) && words.every(w => `${e.title} ${e.summary} ${e.venue} ${e.address} ${e.kind}`.toLowerCase().includes(w));
+  const ok = e => (find.need === "profile" ? matches(e) : (me.wide || e.core) && !over(e) && fits(e, needs)) && (!find.like || e.likes.includes(find.like)) && (!find.price || e.price === find.price) && words.every(w => `${e.title} ${e.summary} ${e.venue} ${e.address} ${e.kind}`.toLowerCase().includes(w));
   const until = find.when === "today" ? data.today : find.when === "week" ? add(data.today, 6) : "9999";
   return { dated: data.events.filter(e => ok(e) && e.date <= until && (!find.day || String(D(e.date).getUTCDay()) === find.day)), groups: data.groups.filter(ok) };
 }
 function results() {
   const { dated, groups } = findList(), n = dated.length;
   const flip = v => () => { if (asMap === v) return; asMap = v; refreshFind(); document.querySelector(".switch [aria-pressed=true]").focus(); };
-  const bar = h("div", { className: "bar" }, h("p", { role: "status" }, h("b", null, `${n} ${n === 1 ? "event" : "events"}`)),
+  const bar = h("div", { className: "bar" }, h("p", { role: "status" }, h("b", null, count(n, "event"))),
     h("div", { className: "switch", role: "group", "aria-label": "Show events as" }, h("button", { "aria-pressed": String(!asMap), onclick: flip(false) }, "List"), h("button", { "aria-pressed": String(asMap), onclick: flip(true) }, "Map")));
   if (asMap) return [bar, mapView(dated)];
-  return [bar, byDay(dated.slice(0, shown)),
+  return [bar, n ? byDay(dated.slice(0, shown)) : h("p", { className: "box" }, "Nothing matches. Try fewer filters, or choose “Show everything” under Suitable for."),
     dated.length > shown ? h("div", { className: "row" }, h("button", { className: "main", onclick: () => { shown += 20; refreshFind(); } }, "Show more events")) : null,
-    groups.length ? [h("h2", null, "Regular groups to ask about"), h("p", null, "These are real groups, but they do not publish their dates."), groups.map(e => card(e))] : null];
+    groups.length ? [h("h2", null, "Regular groups to ask about"), h("p", null, "These are real groups, but they do not publish their dates."), cards(groups)] : null];
 }
-function refreshFind() { document.getElementById("results").replaceChildren(...results().flat(9).filter(Boolean));  startMap(); }
+function refreshFind() { document.getElementById("results").replaceChildren(...results().flat(9).filter(Boolean)); startMap(); }
 function finder() {
   const set = k => v => { find[k] = v; shown = 20; refreshFind(); };
-  return [h("h1", null, "Find events"), h("div", { className: "box filters" },
-    h("div", null, h("label", { for: "q" }, "Search, for example coffee or music"), h("input", { id: "q", type: "search", value: find.q, oninput: e => set("q")(e.target.value) })),
-    pick("fwhen", "When", find.when, [["", "Next five weeks"], ["today", "Today"], ["week", "Next 7 days"]], set("when")),
-    pick("fday", "Day", find.day, [["", "Any day"], ...[1, 2, 3, 4, 5, 6, 0].map(d => [String(d), DAYS[d]])], set("day")),
-    pick("fprice", "Cost", find.price, [["", "Free and paid"], ["free", "Free only"], ["paid", "Paid only"]], set("price")),
-    pick("fneed", "Suitable for", find.need, [["profile", "My profile"], ["", "Show everything"], ...Object.entries(NEEDS).map(([k, v]) => [k, v[1]])], set("need"))),
-    h("div", { id: "results" }, results())];
+  const like = (k, label) => h("button", { type: "button", "aria-pressed": String(find.like === k), onclick: e => { set("like")(k); for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); } }, k ? icon(k) : null, label);
+  return [h("div", { className: "wrap page" }, h("h1", null, "Find events"),
+    h("div", { className: "searchbar" }, h("label", { for: "q", className: "hide" }, "Search events"), h("input", { id: "q", type: "search", placeholder: "Search events", value: find.q, oninput: e => set("q")(e.target.value) }),
+      h("button", { "aria-expanded": String(moreFilters), "aria-controls": "filters", onclick: e => { moreFilters = !moreFilters; e.currentTarget.setAttribute("aria-expanded", moreFilters); document.getElementById("filters").hidden = !moreFilters; } }, icon("filter"), "Filters")),
+    h("div", { id: "filters", className: "filters", hidden: !moreFilters },
+      pick("fwhen", "When", find.when, [["", "Any date"], ["today", "Today"], ["week", "Next 7 days"]], set("when")),
+      pick("fday", "Day", find.day, [["", "Any day"], ...WEEK.map(d => [String(d), DAYS[d]])], set("day")),
+      pick("fprice", "Cost", find.price, [["", "Free and paid"], ["free", "Free only"], ["paid", "Paid only"]], set("price")),
+      pick("fneed", "Suitable for", find.need, [["profile", "My profile"], ["", "Show everything"], ...Object.entries(NEEDS).map(([k, v]) => [k, v[1]])], set("need"))),
+    h("div", { className: "likes", role: "group", "aria-label": "Type of event" }, like("", "All"), Object.entries(LIKES).reverse().map(([k, v]) => like(k, v[0]))),
+    h("div", { id: "results" }, results()))];
 }
 // ---------- Map ----------
 let mapEvents = [], picks = [];
@@ -188,11 +360,11 @@ function mapView(list) {
     h("div", { id: "side", className: "side", "aria-live": "polite" }, h("p", { className: "box" }, "Choose a pin to see what is on there. The number shows how many different events there are."))),
     lost ? h("p", { className: "meta" }, `${lost} ${lost === 1 ? "event is" : "events are"} online or have no exact address, so ${lost === 1 ? "it is" : "they are"} only in the list.`) : null];
 }
-function pickPlace(chosen) {
+function pickPlace(chosen, stay) {
   picks = chosen;
   const out = chosen.flatMap(p => { const by = new Map(); for (const e of p.events) by.set(e.title, [...(by.get(e.title) || []), e]); return [h("h2", null, p.name), p.events[0].pinByName ? h("p", { className: "meta" }, "Pin placed using the venue name. Please check the address.") : null, [...by.values()].map(l => card(l[0], { day: true, more: l.length - 1 }))]; });
   const side = document.getElementById("side"); side.replaceChildren(...out.flat(9).filter(Boolean)); side.scrollTop = 0;
-  if (side.getBoundingClientRect().top > innerHeight * .75) side.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (!stay && side.getBoundingClientRect().top > innerHeight * .75) side.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 function startMap() {
   const el = document.getElementById("map"); if (!el) { map = null; return; }
@@ -200,44 +372,23 @@ function startMap() {
 }
 function calendar() {
   month ??= data.today.slice(0, 7); picked ??= data.today;
-  const first = month + "-01", lead = (D(first).getUTCDay() + 6) % 7, count = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).getUTCDate();
+  const first = month + "-01", lead = (D(first).getUTCDay() + 6) % 7, days = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).getUTCDate();
   const last = data.events.at(-1)?.date ?? data.today, suits = data.events.filter(e => matches(e)), cells = [];
   for (let i = 0; i < lead; i++) cells.push(h("span", { "aria-hidden": "true" }));
-  for (let i = 1; i <= count; i++) {
+  for (let i = 1; i <= days; i++) {
     const d = `${month}-${String(i).padStart(2, "0")}`, n = suits.filter(e => e.date === d).length, mine = Object.values(going).filter(e => e.date === d).length;
     if (!mine && (d < data.today || d > last)) { cells.push(h("span", null, i)); continue; }
-    cells.push(h("button", { className: mine ? "mine" : "", "aria-pressed": String(d === picked), "aria-label": `${longDay(d)}. ${n} events suit you.${mine ? ` You are going to ${mine}.` : ""}`, onclick: () => { picked = d; draw(); document.getElementById("day").focus(); } }, i, h("small", null, mine ? "★" : n ? [n, h("i", null, n === 1 ? " event" : " events")] : "")));
+    cells.push(h("button", { className: (mine ? "mine" : "") + (d === data.today ? " today" : ""), "aria-pressed": String(d === picked), "aria-label": `${longDay(d)}. ${count(n, "event")} for you.${mine ? ` You are going to ${mine}.` : ""}`, onclick: () => { picked = d; draw(); document.getElementById("day").focus(); } }, h("b", null, i), h("small", null, n || "")));
   }
-  const move = n => () => { const d = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5) - 1 + n, 1, 12)); month = iso(d).slice(0, 7); draw(); };
-  const mine = Object.values(going).filter(e => e.date === picked), rest = suits.filter(e => e.date === picked && !going[e.id]);
-  return [h("h1", null, fmt(first, { month: "long", year: "numeric" })),
-    h("div", { className: "row" }, h("button", { onclick: move(-1), disabled: month <= data.today.slice(0, 7) }, "Previous month"), h("button", { onclick: move(1), disabled: month >= last.slice(0, 7) }, "Next month")),
-    h("div", { className: "cal" }, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => h("b", { "aria-hidden": "true" }, d)), cells),
-    h("h2", { id: "day", tabindex: "-1" }, dayName(picked)),
-    mine.map(e => card(e)), rest.map(e => card(e)), !mine.length && !rest.length ? h("p", { className: "box" }, "Nothing that suits you is listed for this day.") : null];
-}
-function profile() {
-  const upd = (k, v) => { me[k] = v; me.set = true; save("me", me); looks(); seen(true); };
-  const many = (k, v, label) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me[k].includes(v), onchange: e => upd(k, e.target.checked ? [...me[k], v] : me[k].filter(x => x !== v)) }), h("span", null, label));
-  const one = (k, v, label) => h("label", { className: "opt" }, h("input", { type: "radio", name: k, checked: me[k] === v, onchange: () => upd(k, v) }), h("span", null, label));
-  const flag = (k, label) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me[k], onchange: e => upd(k, e.target.checked) }), h("span", null, label));
-  const set = (title, hint, ...o) => h("fieldset", null, h("legend", null, title), hint && h("p", null, hint), h("div", { className: "opts" }, o));
-  const areas = [...new Set(data.events.filter(e => e.core || me.wide).map(e => e.district).filter(Boolean))].sort((a, b) => a.slice(1) - b.slice(1));
-  return [h("h1", null, "My profile"), h("p", null, "Choose what applies to you. It saves as you go, and stays on this device. We never see it."),
-    regions.length > 1 ? pick("region", "Where do you live?", me.region, regions.map(r => [r.id, r.name]), async v => { upd("region", v); await getData(); draw(); }) : null,
-    set("What should we take into account?", "We hide events that are not suited to you.", Object.entries(NEEDS).map(([k, v]) => many("needs", k, v[0]))),
-    set("Which days suit you?", "Leave blank for any day.", [1, 2, 3, 4, 5, 6, 0].map(d => many("days", d, DAYS[d]))),
-    set("What time of day?", "Leave blank for any time.", many("parts", "morning", "Morning"), many("parts", "afternoon", "Afternoon"), many("parts", "evening", "Evening")),
-    h("details", null, h("summary", null, "Which areas can you get to?"), set("Postcode areas", "Leave blank for anywhere. Events with no postcode listed are still shown.", areas.map(a => many("districts", a, a)))),
-    set("What to show", null, flag("freeOnly", "Only events listed as free"), flag("sureOnly", "Only events we have access information for"), flag("wide", "Include all other events across the city")),
-    set("Alerts", null, h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me.alerts, onchange: async e => {
-      const box = e.target; if (box.checked && (!("Notification" in window) || await Notification.requestPermission() !== "granted")) { box.checked = false; say("Your browser has not allowed alerts. New events will still show on This week."); return; }
-      upd("alerts", box.checked); if (box.checked) { say("Alerts are on while Come Along is open."); remind(); } } }), h("span", null, "Tell me about new events that suit me, and remind me the day before")),
-      h("p", null, "Alerts work while Come Along is open. For a reminder that always works, use “Add to phone calendar” on an event.")),
-    set("Size of writing", null, one("size", "normal", "Normal"), one("size", "large", "Large"), one("size", "huge", "Very large")),
-    set("Colours", null, one("look", "light", "Dark writing on white"), one("look", "dark", "White writing on dark"), one("look", "contrast", "Yellow on black")),
-    h("div", { className: "row" }, h("button", { className: "main", onclick: () => go("week") }, "Show my events"),
-      h("button", { onclick: () => { if (!confirm("Clear your profile and saved events from this device?")) return; ["me", "going", "seen"].forEach(k => localStorage.removeItem(k)); me = { ...DEFAULT }; going = {}; fresh = []; looks(); draw(); say("Cleared."); } }, "Clear everything"))];
+  const move = n => () => { const d = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5) - 1 + n, 1, 12)); month = iso(d).slice(0, 7); draw(); refocus(n < 0 ? "prev" : "next"); };
+  const mine = Object.values(going).filter(e => e.date === picked).sort(byTime), rest = suits.filter(e => e.date === picked && !going[e.id]);
+  return [h("div", { className: "wrap page" }, h("div", { className: "calwrap" }, h("section", { className: "month" },
+      h("div", { className: "monthbar" }, h("h1", null, fmt(first, { month: "long", year: "numeric" })), h("button", { className: "round", "data-key": "prev", "aria-label": "Previous month", onclick: move(-1), disabled: month <= data.today.slice(0, 7) }, icon("back")), h("button", { className: "round", "data-key": "next", "aria-label": "Next month", onclick: move(1), disabled: month >= last.slice(0, 7) }, icon("next"))),
+      h("div", { className: "cal" }, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => h("em", { "aria-hidden": "true" }, d)), cells),
+      h("p", { className: "meta" }, "The small number shows how many events suit you. Filled days have something you are going to.")),
+    h("section", null, h("h2", { id: "day", tabindex: "-1" }, dayName(picked)),
+      mine.length ? [h("h3", null, "You are going"), cards(mine)] : null, rest.length ? [mine.length ? h("h3", null, "Also on") : null, cards(rest)] : null,
+      !mine.length && !rest.length ? h("p", { className: "box" }, "Nothing that suits you is listed for this day.") : null)))];
 }
 
 // ---------- Alerts ----------
@@ -259,32 +410,41 @@ function remind() {
 async function getData() {
   const r = await fetch("data/" + encodeURIComponent(me.region) + ".json", { cache: "no-cache" });
   if (r.status === 503) return false; if (!r.ok) throw Error("The events could not be loaded.");
-  data = await r.json();
+  data = await r.json(); data.events.forEach(sort); data.groups.forEach(sort); Object.values(going).forEach(sort);
   data.today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); return true;
 }
 async function poll() {
   try {
-    const was = data.updated, day = data.today; await getData(); remind(); if (data.today !== day && view === "week") draw(); if (data.updated === was) return;
+    const was = data.updated, day = data.today; await getData(); remind(); if (data.today !== day && view === "home" && !sheet.open) draw(); if (data.updated === was) return;
     seen(); if (fresh.length) notify(fresh.length === 1 ? "A new event suits you" : `${fresh.length} new events suit you`, fresh.slice(0, 3).map(e => e.title).join(", "));
-    if (view === "week") draw();
+    if (view === "home" && !sheet.open) draw();
   } catch { /* offline: keep showing what we have and try again next time */ }
 }
 
 // ---------- Frame ----------
 function looks() { document.documentElement.dataset.size = me.size; document.documentElement.dataset.look = me.look; }
+const VIEWS = { home, find: finder, calendar, profile, start, edit };
 function draw() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  main.replaceChildren(...({ week, find: finder, calendar, profile }[view]()).flat(9).filter(Boolean));
-  startMap();
-  document.querySelectorAll("nav button").forEach(b => b.dataset.view === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  document.getElementById("place").textContent = "in " + data.regionName;
+  document.body.dataset.view = view;
+  main.replaceChildren(...VIEWS[view]().flat(9).filter(Boolean));
+  startMap(); tally();
+  document.querySelectorAll("nav button").forEach(b => b.dataset.view === (view === "edit" ? "profile" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  document.getElementById("place").textContent = data.regionName;
   const bad = data.sources.filter(s => !s.ok);
   document.getElementById("foot").replaceChildren(
     h("p", null, `Events last gathered ${new Date(data.updated).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}. Details can change, so please check with the organiser.`),
     bad.length ? h("p", null, `We could not reach ${bad.map(s => s.name).join(", ")} last time, so those listings may be out of date.`) : "",
-    h("p", null, "Listings from: ", data.sources.map((s, i) => [i ? ", " : "", h("a", { href: safe(s.url), target: "_blank", rel: "noopener noreferrer" }, s.name)]), "."));
+    h("p", null, "Listings from: ", data.sources.map((s, i) => [i ? ", " : "", h("a", { href: safe(s.url), target: "_blank", rel: "noopener noreferrer" }, s.name)]).flat(), "."));
 }
-function go(v) { view = v; draw(); scrollTo(0, 0); main.focus({ preventScroll: true }); }
+function toTop() { scrollTo({ top: 0, behavior: "instant" }); main.focus({ preventScroll: true }); }
+function go(v) { if (v === "start") step = 0; view = v; history.pushState({ v, step }, "", "#" + v); draw(); toTop(); }
+addEventListener("popstate", e => {
+  if (!data) return; const s = e.state || { v: "home", step: 0 };
+  if (sheet.open) { hideSheet(); if (s.v === view) return; }
+  if (s.sheet) return history.back(); // a closed sheet is not a place to go back to
+  view = VIEWS[s.v] ? s.v : "home"; step = s.step || 0; draw(); toTop();
+});
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
 
 (async () => {
@@ -294,6 +454,9 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
     regions = await (await fetch("data/regions.json")).json();
     if (!regions.some(r => r.id === me.region)) me.region = regions[0].id;
     while (!await getData()) { main.textContent = "Gathering events for the first time. This takes about a minute."; await new Promise(r => setTimeout(r, 3000)); }
+    // New people, and anyone with a profile from before these questions existed, start with the profile.
+    const at = location.hash.slice(1); view = !me.v || (!me.set && !me.met) ? "start" : ["find", "calendar", "profile"].includes(at) ? at : "home";
+    history.replaceState({ v: view, step: 0 }, "", "#" + view);
     seen(); remind(); draw(); setInterval(poll, 15 * 60 * 1000);
-  } catch { main.textContent = "Sorry, the events could not be loaded. Please check Come Along is running, then refresh this page."; }
+  } catch (x) { console.error(x); main.textContent = "Sorry, the events could not be loaded. Please check your connection, then refresh this page."; }
 })();

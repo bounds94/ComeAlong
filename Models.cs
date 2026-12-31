@@ -42,6 +42,8 @@ public class Region
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
+    /// Plain names for postcode areas, for example "S6": "Hillsborough".
+    public Dictionary<string, string> Districts { get; set; } = [];
     public int DaysAhead { get; set; } = 35;
     /// West, north, east, south. Venue names are only looked up inside this box.
     public double[] Box { get; set; } = [-8.2, 60.9, 1.8, 49.8];

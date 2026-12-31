@@ -12,7 +12,7 @@ public static class StaticSite
         var from = Path.Combine(root, "wwwroot"); var data = Path.Combine(folder, "data");
         Directory.CreateDirectory(data);
         foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(folder, Path.GetFileName(f)), true);
-        await File.WriteAllTextAsync(Path.Combine(data, "regions.json"), JsonSerializer.Serialize(store.Regions.Select(r => new { r.Id, r.Name }), web));
+        await File.WriteAllTextAsync(Path.Combine(data, "regions.json"), JsonSerializer.Serialize(store.Regions.Select(r => new { r.Id, r.Name, r.Districts }), web));
         foreach (var r in store.Regions)
         {
             var snap = await store.Refresh(r, TimeSpan.FromMinutes(10), CancellationToken.None);
