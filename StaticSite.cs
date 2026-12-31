@@ -12,6 +12,9 @@ public static class StaticSite
         var from = Path.Combine(root, "wwwroot"); var data = Path.Combine(folder, "data");
         Directory.CreateDirectory(data);
         foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(folder, Path.GetFileName(f)), true);
+        // A new address for each publish, so nobody is left with a mix of old and new files.
+        var page = Path.Combine(folder, "index.html"); var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmm");
+        await File.WriteAllTextAsync(page, System.Text.RegularExpressions.Regex.Replace(await File.ReadAllTextAsync(page), @"(app\.css|app\.js|map\.js)""", $"$1?v={stamp}\""));
         await File.WriteAllTextAsync(Path.Combine(data, "regions.json"), JsonSerializer.Serialize(store.Regions.Select(r => new { r.Id, r.Name, r.Districts }), web));
         foreach (var r in store.Regions)
         {
