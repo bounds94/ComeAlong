@@ -52,6 +52,8 @@ public static class SelfTest
         Is("venue name tidied", N("Cross Scythes, Totley - Friendship Club (no need to book)."), "Cross Scythes, Totley");
         Is("area is not a venue", N("A venue in Totley"), null);
         Is("library kept", N("Totley Library/CRIC"), "Totley Library");
+        Is("stray web code removed", Sources.Clean("= 17\" style=\"display: none\" class=\"btn\">Live stats"), "Live stats");
+        Is("plain description kept", Sources.Clean("Tea, cake and a chat."), "Tea, cake and a chat.");
         Is("climbing", A("wheelchair", "Sheffield Bouldering"), "no");
         Console.WriteLine($"{passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;

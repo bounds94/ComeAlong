@@ -43,12 +43,12 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
                     var hasPrice = Regex.IsMatch(priceText, @"[1-9]");
                     found.Add(new Event
                     {
-                        Title = title, Summary = Short(Text(Str(x, "summary"))),
+                        Title = title, Summary = Short(Clean(Text(Str(x, "summary")))),
                         Date = Str(x, "start_date"), Start = Nul(Str(x, "start_time")), End = Nul(Str(x, "end_time")),
                         Venue = x.TryGetProperty("venue", out var v) && v.ValueKind == JsonValueKind.Object ? Text(Str(v, "name")) : "",
                         Address = Text(Str(x, "address")), Lat = Num(x, "lat"), Lng = Num(x, "lng"), Online = x.TryGetProperty("online", out var o) && o.ValueKind == JsonValueKind.True,
                         Price = free ? "free" : hasPrice ? "paid" : "unknown", PriceText = free ? "Free" : hasPrice ? priceText : "",
-                        Url = Nul(Str(x, "source_url")) ?? Str(x, "url"), Kind = cats.FirstOrDefault() ?? "other"
+                        Url = Nul(Str(x, "source_url")) ?? Str(x, "url"), Listing = Str(x, "url"), Tickets = Str(x, "ticket_url"), Kind = cats.FirstOrDefault() ?? "other"
                     });
                 }
                 if (!doc.RootElement.GetProperty("meta").GetProperty("has_more").GetBoolean()) break;
@@ -303,7 +303,9 @@ public partial class Sources(HttpClient http, ILogger<Sources> log)
 
     public static string Text(string html) => Regex.Replace(WebUtility.HtmlDecode(Regex.Replace(WebUtility.HtmlDecode(html), @"</?[a-zA-Z][^>]*>", m => Regex.IsMatch(m.Value, "^</?(sup|b|strong|em|i|a)\\b", RegexOptions.IgnoreCase) ? "" : " ")).Replace('\u00a0', ' '), @"\s+", " ").Trim();
     static string Tidy(string s) => Regex.Replace(Regex.Replace(s, @"\s+", " "), @"^[\s\-–:.,/&]+|[\s\-–:,/&(]+$|(?<=\.)\s*\.+", "").Trim();
-    static string Short(string s) => s.Length <= 220 ? s : s[..s.LastIndexOf(' ', 215)] + "…";
+    /// Some feeds leave half a web tag at the front of a description.
+    public static string Clean(string s) => Regex.Replace(s, "^[^<>]*=\"[^<>]*\">\\s*", "");
+    static string Short(string s) => s.Length <= 600 ? s : s[..s.LastIndexOf(' ', 595)] + "…";
     static string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
     static double? Num(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
     static string? Nul(string s) => s == "" ? null : s;

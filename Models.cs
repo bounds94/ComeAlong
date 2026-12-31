@@ -28,6 +28,9 @@ public class Event
     public string PriceText { get; set; } = "";
     public string Phone { get; set; } = "";
     public string Url { get; set; } = "";
+    /// The page we found it on, when that is not the organiser's own, and where to book.
+    public string Listing { get; set; } = "";
+    public string Tickets { get; set; } = "";
     public string SourceId { get; set; } = "";
     public string SourceName { get; set; } = "";
     public string Kind { get; set; } = "other";

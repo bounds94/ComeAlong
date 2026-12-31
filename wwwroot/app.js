@@ -34,7 +34,7 @@ const ICONS = {
   other: "M12 4l2.300 5 5.700.600-4.200 3.800 1.200 5.600-5-2.900L7 19l1.200-5.600L4 9.600 9.700 9z",
   wheel: "M10 5.500a1.500 1.500 0 1 1-.01 0M10 9v5h5l2 5M10 11h4M7.500 12a4.500 4.500 0 1 0 6 6", seat: "M7 4v9h9v7M7 13v7M7 9h7", hands: "M8 13V6a1.500 1.500 0 0 1 3 0v5M11 6V4.500a1.500 1.500 0 0 1 3 0V11M14 6.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7S7 19 5 14.500c-.6-1.500 1.500-2.500 3 0",
   ear: "M7 10a5 5 0 0 1 10 0c0 4-4 4-4 7a3 3 0 0 1-5 2M10 10a2 2 0 0 1 4 0", eye: "M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM14.500 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", mind: "M9 20v-3H7v-3l-2-1 2-3c0-4 3-6 6-6s6 2.500 6 6c0 3-2 4-2 6v4M11 9a2 2 0 1 1 2 2v1.500", leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8",
-  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
+  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4", you: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-5 3-8 8-8s8 3 8 8", out: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", phone: "M6 4h4l1.5 5-2.500 1.500a11 11 0 0 0 4.500 4.500L15 12.500l5 1.500v4a2 2 0 0 1-2 2C10.500 20 4 13.500 4 6a2 2 0 0 1 2-2z", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
 };
 
 // Everything personal stays in this browser. Nothing here is ever sent to the server.
@@ -42,7 +42,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { say("Your browser would not save that."); } };
 const old = load("me", {});
 let me = { ...DEFAULT, ...old, v: old.v || (old.set ? 0 : 1) }, going = load("going", {}), data = null, regions = [];
-let view = "home", step = 0, fresh = [], picked = null, homeDay = null, month = null, shown = 20, opened = null;
+let view = "home", step = 0, fresh = [], picked = null, homeDay = null, month = null, shown = 20, current = null, board = null, boardSize = 0;
 let find = { q: "", when: "", day: "", price: "", need: "", like: "", mine: true }, asMap = false, mapAt = null, map = null, moreFilters = false;
 const main = document.getElementById("main"), sheet = document.getElementById("sheet");
 
@@ -147,50 +147,73 @@ function once(list) {
   const by = new Map(); for (const e of list) by.has(same(e)) ? by.get(same(e)).push(e) : by.set(same(e), [e]);
   return [...by.values()].map(l => ({ e: l[0], more: l.length - 1 }));
 }
-function goBtn(e) {
+const eventById = id => data.events.find(e => e.id === id) || data.groups.find(e => e.id === id) || going[id];
+/// The title is a real link, so an event can be opened in a new tab, bookmarked or sent to a friend.
+const titleLink = e => h("a", { className: "open", href: "#event/" + e.id, "data-key": "open" + e.id, onclick: x => { if (x.ctrlKey || x.metaKey || x.shiftKey) return; x.preventDefault(); openEvent(e); } }, e.title);
+function goBtn(e, small) {
   const on = !!going[e.id];
-  return h("button", { className: "go main big" + (on ? " on" : ""), "data-key": "go" + e.id, "aria-pressed": String(on), onclick: () => toggle(e) }, icon(on ? "tick" : "plus"), on ? "You are going" : "I'd like to go");
+  return h("button", { className: "go" + (small ? "" : " main big") + (on ? " on" : ""), "data-key": "go" + e.id, "aria-pressed": String(on), "aria-label": small ? `I'd like to go to ${e.title}` : null, onclick: () => toggle(e) }, icon(on ? "tick" : "plus"), on ? "You are going" : "I'd like to go");
 }
-// Name first, then when, then where. Everything else is one tap away.
+const dateBlock = e => h("span", { className: "date", "aria-hidden": "true" }, e.date ? [h("small", null, fmt(e.date, { weekday: "short" })), h("b", null, D(e.date).getUTCDate()), h("small", null, fmt(e.date, { month: "short" }))] : h("small", null, "Ask for dates"));
+const basics = e => [e.online ? "Online" : e.venue || e.address || "Ask where", e.price === "free" ? "Free" : e.price === "paid" ? e.priceText || "Paid" : null, e.for && (e.for === "woman" ? "For women" : "For men")].filter(Boolean).join(" · ");
+// Name first, then when, then where. Everything else is on the event's own page.
 function card(e, opts = {}) {
   const on = going[e.id], when = e.date ? (opts.day ? dayShort(e.date) + ", " : "") + times(e) : e.pattern || "Ask for dates";
-  return h("article", { className: "card" + (on ? " going" : "") + (opts.top ? " feature k-" + e.likes[0] : "") }, tile(e.likes[0]),
-    h("div", { className: "body" },
-      h("h3", null, h("button", { className: "open", "data-key": "open" + e.id, onclick: () => details(e) }, e.title)),
+  return h("article", { className: "card" + (on ? " going" : "") }, tile(e.likes[0]),
+    h("div", { className: "body" }, h("h3", null, titleLink(e)),
       h("p", { className: "when" }, when, opts.more ? h("span", null, `Also on ${count(opts.more, "more date")}`) : null),
-      h("p", { className: "meta" }, [e.online ? "Online" : e.venue || e.address || "Ask where", e.price === "free" ? "Free" : e.price === "paid" ? e.priceText || "Paid" : null, e.for && (e.for === "woman" ? "For women" : "For men")].filter(Boolean).join(" · ")),
-      opts.top ? why(e, 3) : null,
+      h("p", { className: "meta" }, basics(e)),
       access(e), on ? h("p", { className: "suits mine" }, icon("tick"), "You are going") : null),
     h("span", { className: "more" }, icon("next")));
 }
+/// A notice pinned to the board on Home.
+function notice(e) {
+  const because = reasons(e).find(r => r[0] !== "tick");
+  return h("article", { className: "notice k-" + e.likes[0] + (going[e.id] ? " going" : "") },
+    h("div", { className: "art" }, icon(e.likes[0]), dateBlock(e), fresh.some(f => f.id === e.id) ? h("span", { className: "new" }, "New") : null),
+    h("div", { className: "body" }, h("h3", null, titleLink(e)), h("p", { className: "when" }, e.date ? h("span", { className: "hide" }, longDay(e.date) + ", ") : null, e.date ? times(e) : e.pattern || "Ask for dates"), h("p", { className: "meta" }, basics(e)),
+      because ? h("p", { className: "because" }, icon(because[0]), h("span", null, because[1])) : null, access(e)),
+    e.date ? goBtn(e, true) : null);
+}
 const dayShort = s => s === data.today ? "Today" : s === add(data.today, 1) ? "Tomorrow" : fmt(s, { weekday: "short", day: "numeric", month: "short" });
-function details(e) { showSheet(() => detailView(e)); opened = e; }
-function detailView(e) {
-  const url = safe(e.url), rest = Object.keys(NEEDS).filter(n => !me.needs.includes(n));
-  const fact = (i, label, big, small) => h("li", null, icon(i), h("div", null, h("small", null, label), h("b", null, big), small && h("p", null, small)));
-  const rows = list => h("ul", { className: "access" }, list.map(n => h("li", null, icon(NEEDS[n][2]), h("div", null, h("b", null, NEEDS[n][1]), h("p", null, e.access[n]?.why || "")), h("span", { className: "tag " + status(e, n) }, WORDS[status(e, n)]))));
-  const fold = (title, ...o) => h("details", null, h("summary", null, title, icon("next")), h("div", null, o));
+
+// ---------- An event's own page ----------
+const host = u => new URL(u).hostname.replace(/^www\./, "");
+const outLink = (u, label, cls = "") => h("a", { className: "btn " + cls, href: u, target: "_blank", rel: "noopener noreferrer" }, h("span", null, label, h("small", null, host(u))), icon("out"));
+const goBack = () => history.state?.inside ? history.back() : go("home");
+function eventPage() {
+  const e = eventById(current), back = h("button", { className: "plain backlink", onclick: goBack }, icon("back"), "Back");
+  if (!e) return [h("div", { className: "wrap page" }, back, h("h1", null, "This event is no longer listed"), h("p", { className: "lead" }, "It may have finished, or the organiser may have changed it."), h("div", { className: "row" }, h("button", { className: "main", onclick: () => go("find") }, "Find something else")))];
+  const url = safe(e.url), listing = safe(e.listing), tickets = safe(e.tickets), where = place(e), name = e.venue && where.startsWith(e.venue) ? e.venue : "", rest = name ? where.slice(name.length).replace(/^[\s,]+/, "") : "";
+  const fact = (i, label, big, ...small) => h("li", null, icon(i), h("div", null, h("small", null, label), h("b", null, big), small.filter(Boolean).map(s => h("p", null, s))));
+  const others = Object.keys(NEEDS).filter(n => !me.needs.includes(n)), told = others.filter(n => status(e, n) !== "ask"), silent = others.filter(n => status(e, n) === "ask");
+  const rows = list => h("ul", { className: "access" }, list.map(n => h("li", null, icon(NEEDS[n][2]), h("div", null, h("b", null, NEEDS[n][1]), h("p", null, e.access[n]?.why || "The listing does not say.")), h("span", { className: "tag " + status(e, n) }, WORDS[status(e, n)]))));
   const dates = e.date ? data.events.filter(x => x.id !== e.id && same(x) === same(e) && !over(x)).slice(0, 8) : [];
-  const where = place(e), name = e.venue && where.startsWith(e.venue) ? e.venue : "";
-  return [h("div", { className: "sheethead k-" + e.likes[0] }, closeBtn(), tile(e.likes[0]), h("h2", { id: "sheet-title" }, e.title), e.for ? h("p", null, e.for === "woman" ? "For women" : "For men") : null),
-    h("div", { className: "sheetbody" },
-      h("ul", { className: "facts" }, fact("clock", "When", e.date ? longDay(e.date) : e.pattern || "Dates not published", e.date ? times(e) : null),
-        fact("pin", "Where", e.online ? "Online" : name || where || "See the organiser's page", name ? where.slice(name.length).replace(/^[\s,]+/, "") : null), fact("coin", "Cost", cost(e))),
-      e.checkNote && h("p", { className: "note" }, e.checkNote),
-      e.date && goBtn(e), h("div", { className: "pair" }, e.phone && h("a", { className: "btn", href: "tel:" + e.phone.replace(/\s/g, "") }, "Ring " + e.phone), url && h("a", { className: "btn", href: url, target: "_blank", rel: "noopener noreferrer" }, "Organiser's page")),
-      reasons(e).length ? [h("h3", null, me.name ? `Why this suits you, ${me.name}` : "Why this suits you"), why(e)] : null,
-      e.summary && [h("h3", null, "About"), h("p", null, e.summary)],
-      me.company === "own" ? h("p", { className: "tip" }, "Going on your own? Ring first and ask if someone can look out for you when you arrive.") : me.company === "carer" ? h("p", { className: "tip" }, "Ask the organiser if your carer or support worker can come free.") : null,
-      me.needs.length ? [h("h3", null, "Access for you"), rows(me.needs)] : null,
-      h("p", { className: "meta" }, "“Yes” comes from the organiser. “Probably” is our guess. Please check before you travel."),
-      h("div", { className: "folds" }, fold(me.needs.length ? "Other access details" : "Access details", rows(rest)),
-        dates.length ? fold("Other dates", h("div", { className: "dates" }, dates.map(x => h("button", { onclick: () => details(x) }, dayShort(x.date))))) : null,
-        fold("Share, listen or add to your phone", h("div", { className: "row" }, h("button", { onclick: () => invite(e) }, "Invite a friend"), "speechSynthesis" in window && h("button", { onclick: () => read(e) }, "Read aloud"), e.date && h("button", { onclick: () => ics(e) }, "Add to phone calendar")))),
-      h("p", { className: "meta" }, "Listed by " + e.sourceName))];
+  const alike = once(data.events.filter(x => matches(x) && same(x) !== same(e) && x.likes[0] === e.likes[0])).slice(0, 3);
+  const tip = me.company === "own" ? "Going on your own? Ring first and ask if someone can look out for you when you arrive." : me.company === "carer" ? "Ask the organiser if your carer or support worker can come free." : null;
+  return [h("article", { className: "wrap page event" }, back,
+    h("div", { className: "banner k-" + e.likes[0] }, icon(e.likes[0]), dateBlock(e), h("div", null, h("h1", null, e.title), h("p", null, [LIKES[e.likes[0]]?.[0], e.for && (e.for === "woman" ? "For women" : "For men"), over(e) && "This has finished"].filter(Boolean).join(" · ")))),
+    h("div", { className: "cols" },
+      h("div", { className: "panelbox keyfacts" },
+        h("ul", { className: "facts" }, fact("clock", "When", e.date ? longDay(e.date) : e.pattern || "Dates not published", e.date && times(e), e.date && e.pattern && "Usually: " + e.pattern),
+          fact("pin", "Where", e.online ? "Online" : name || where || "See the organiser's page", rest, area(e.district)), fact("coin", "Cost", cost(e)), e.phone && fact("phone", "Phone", h("a", { href: "tel:" + e.phone.replace(/\s/g, "") }, e.phone))),
+        e.checkNote && h("p", { className: "note" }, e.checkNote),
+        e.date && !over(e) ? goBtn(e) : null, url && outLink(url, "Go to the source page"), tickets && tickets !== url ? outLink(tickets, "Tickets and booking") : null),
+      h("div", { className: "story" },
+        h("section", { className: "panelbox" }, h("h2", null, "About"), h("p", null, e.summary || "The organiser has not written a description. Their page may say more."), /…$/.test(e.summary) && h("p", { className: "meta" }, "This is a short version. The source page has the rest."), tip && h("p", { className: "tip" }, tip)),
+        reasons(e).length ? h("section", { className: "panelbox" }, h("h2", null, me.name ? `Why this suits you, ${me.name}` : "Why this suits you"), why(e)) : null,
+        h("section", { className: "panelbox" }, h("h2", null, "Access"), me.needs.length ? [h("h3", null, "For you"), rows(me.needs)] : null, told.length ? [me.needs.length ? h("h3", null, "Also") : null, rows(told)] : null,
+          silent.length ? h("p", null, h("b", null, "Not mentioned, so please ask: "), silent.map(n => NEEDS[n][1].toLowerCase()).join(", ") + ".") : null,
+          h("p", { className: "meta" }, "“Yes” comes from the organiser. “Probably” is our guess. Please check before you travel.")),
+        dates.length ? h("section", { className: "panelbox" }, h("h2", null, "Other dates"), h("div", { className: "dates" }, dates.map(x => h("a", { className: "btn", href: "#event/" + x.id, onclick: v => { v.preventDefault(); openEvent(x); } }, `${dayShort(x.date)}${x.start ? ", " + clock(x.start) : ""}`)))) : null,
+        !e.online && (e.lat != null || where) ? h("section", { className: "panelbox" }, h("h2", null, "Getting there"), where && h("p", null, where), e.lat != null ? [h("div", { id: "map", className: "map still", inert: true, "aria-hidden": "true" }), h("p", { className: "meta" }, e.pinByName ? "Pin placed using the venue name. Please check the address. " : "", "Map © ", h("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener noreferrer" }, "OpenStreetMap"))] : null,
+          outLink("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(where || `${e.lat},${e.lng}`), "Get directions")) : null,
+        h("section", { className: "panelbox" }, h("h2", null, "Share or save"), h("div", { className: "row" }, h("button", { onclick: () => invite(e) }, "Invite a friend"), "speechSynthesis" in window && h("button", { onclick: () => read(e) }, "Read aloud"), e.date && h("button", { onclick: () => ics(e) }, "Add to phone calendar"))),
+        h("section", { className: "panelbox" }, h("h2", null, "Where this came from"), h("p", null, `Listed by ${e.sourceName}. We last checked on ${new Date(data.updated).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.`), h("div", { className: "links" }, url && outLink(url, "Source page"), listing && listing !== url ? outLink(listing, e.sourceName + " listing") : null)))),
+    alike.length ? [h("h2", null, "You might also like"), h("div", { className: "board" }, alike.map(x => notice(x.e)))] : null)];
 }
 
-// ---------- Sheet: slides up over the page. The phone's Back button closes it. ----------
-const closeBtn = () => h("button", { className: "round", "aria-label": "Close", onclick: () => history.back() }, icon("close"));
+// ---------- Sheet: asks a question over the page. The phone's Back button closes it. ----------
 let sheetFrom = null;
 function showSheet(make) {
   sheetFrom = document.activeElement?.dataset.key; document.body.append(statusBox); sheet.replaceChildren(...make().flat(9).filter(Boolean));
@@ -199,7 +222,7 @@ function showSheet(make) {
 }
 function hideSheet() {
   if (!sheet.open) return; if ("speechSynthesis" in window) speechSynthesis.cancel();
-  document.body.append(statusBox); sheet.close(); opened = null; if (!refocus(sheetFrom)) main.focus({ preventScroll: true });
+  document.body.append(statusBox); sheet.close(); if (!refocus(sheetFrom)) main.focus({ preventScroll: true });
 }
 const refocus = k => { const n = k && [...document.querySelectorAll("[data-key]")].find(n => n.dataset.key === k); n?.focus({ preventScroll: true }); return !!n; };
 sheet.addEventListener("cancel", e => { e.preventDefault(); history.back(); });
@@ -207,16 +230,11 @@ sheet.addEventListener("click", e => { if (e.target === sheet) history.back(); }
 
 function toggle(e) {
   if (going[e.id]) { delete going[e.id]; say("Removed from your calendar."); } else { going[e.id] = e; say(e.checkNote ? "Added to your calendar. Please check it is on." : "Added to your calendar."); }
-  save("going", going); const y = scrollY, key = document.activeElement?.dataset.key, open = document.getElementById("map") ? picks : []; draw();
-  // Keep the same venue open beside the map.
-  if (open.length) { const same = places(mapEvents).filter(p => open.some(o => o.lat === p.lat && o.lng === p.lng)); if (same.length) pickPlace(same, true); }
-  scrollTo({ top: y, behavior: "instant" });
-  if (sheet.open && opened) { const t = sheet.scrollTop, s = statusBox; sheet.replaceChildren(...detailView(opened).flat(9).filter(Boolean), s); sheet.scrollTop = t; }
-  refocus(key);
+  save("going", going); const y = scrollY, key = document.activeElement?.dataset.key; draw(); scrollTo({ top: y, behavior: "instant" }); refocus(key);
 }
 const plain = e => `${e.title}. ${e.date ? longDay(e.date) + ". " + times(e) : e.pattern || ""}. ${e.online ? "Online" : [e.venue, e.address].filter(Boolean).join(", ")}. ${e.priceText || (e.price === "free" ? "Free" : "Price not listed")}.`;
 async function invite(e) {
-  const text = `Would you like to come along with me? ${plain(e)} ${safe(e.url) || ""}`;
+  const link = location.protocol === "https:" ? location.origin + location.pathname + "#event/" + e.id : safe(e.url) || "", text = `Would you like to come along with me? ${plain(e)} ${link}`;
   try { if (navigator.share) await navigator.share({ title: e.title, text }); else { await navigator.clipboard.writeText(text); say("Invitation copied. Paste it into a message or email."); } }
   catch (x) { if (x.name !== "AbortError") say("Sorry, that could not be shared."); }
 }
@@ -236,7 +254,7 @@ function ics(e) {
 }
 
 // ---------- Profile questions, used for first set-up and for later changes ----------
-const upd = (k, v) => { me[k] = v; save("me", me); looks(); if (data) seen(true); tally(); };
+const upd = (k, v) => { me[k] = v; board = null; save("me", me); looks(); if (data) seen(true); tally(); };
 const tick = (k, v, label, hint, ic) => h("label", { className: "opt" }, h("input", { type: "checkbox", checked: me[k].includes(v), onchange: e => upd(k, e.target.checked ? [...me[k], v] : me[k].filter(x => x !== v)) }), ic, h("span", null, label, hint && h("small", null, hint)));
 const radio = (k, v, label) => h("label", { className: "opt" }, h("input", { type: "radio", name: k, checked: me[k] === v, onchange: () => upd(k, v) }), h("span", null, label));
 const flag = (k, label, hint) => h("label", { className: "opt switchy" }, h("span", null, label, hint && h("small", null, hint)), h("input", { type: "checkbox", role: "switch", checked: me[k], onchange: e => upd(k, e.target.checked) }));
@@ -268,7 +286,7 @@ const STEPS = [
   { key: "show", title: "What to show", hint: "You can change any of this later.", ask: () => [
       group("Events", null, "", flag("freeOnly", "Only free events", "Many groups do not list a price, so this hides a lot."), flag("sureOnly", "Only events with access information", "Hides anything marked “Ask first” for your needs."), flag("wide", "All other events too", "Gigs, walks and nights out across the city, not only those aimed at older and disabled people.")),
       group("Alerts", null, "", h("label", { className: "opt switchy" }, h("span", null, "Tell me about new events", h("small", null, "Also reminds you the day before. Works while Come Along is open.")), h("input", { type: "checkbox", role: "switch", checked: me.alerts, onchange: async e => {
-        const box = e.target; if (box.checked && (!("Notification" in window) || await Notification.requestPermission() !== "granted")) { box.checked = false; say("Your browser has not allowed alerts. New events will still show on Home."); return; }
+        const box = e.target; if (box.checked && (!("Notification" in window) || await Notification.requestPermission() !== "granted")) { box.checked = false; say("Your browser has not allowed alerts. New events will still show on your noticeboard."); return; }
         upd("alerts", box.checked); if (box.checked) { say("Alerts are on while Come Along is open."); remind(); } } })))],
     now: () => [me.freeOnly ? "Free events only" : "Free and paid", me.sureOnly && "access information needed", me.wide && "all city events", me.alerts ? "alerts on" : "alerts off"].filter(Boolean).join(", ") },
   { key: "looks", title: "Reading", hint: "Make Come Along comfortable to read.", later: true, ask: () => [group("Size of writing", null, "three", SIZES.map(s => radio("size", ...s))), group("Colours", null, "three", LOOKS.map(s => radio("look", ...s)))],
@@ -307,7 +325,7 @@ function start() {
     h("h1", null, s.title), h("p", { className: "lead" }, s.hint), s.ask(),
     h("div", { className: "dock" }, h("div", { className: "in" }, h("button", { className: "round", "aria-label": "Back", onclick: () => history.back() }, icon("back")), h("p", { id: "tally", role: "status" }), h("button", { className: "main big", onclick: () => { markDone(s.key); save("me", me); last ? finish() : toStep(step + 1); } }, last ? "See my events" : "Next"))))];
 }
-function toStep(n) { step = n; history.pushState({ v: "start", step }, "", "#start"); draw(); toTop(); }
+function toStep(n) { step = n; keepPlace(); history.pushState({ v: "start", step, inside: true }, "", "#start"); draw(); toTop(); }
 function finish() { me.set = me.set || step > 0; me.v = 1; me.met = true; save("me", me); homeDay = null; go("home"); }
 function profile() {
   const todo = SETUP.filter(s => !isDone(s.key)), n = SETUP.length - todo.length;
@@ -322,7 +340,7 @@ function profile() {
 }
 function wipe() {
   try { ["me", "going", "seen", "reminded"].forEach(k => localStorage.removeItem(k)); } catch { /* nothing was stored */ }
-  me = { ...DEFAULT }; going = {}; fresh = []; looks(); hideSheet(); step = 0; go("start"); say("Cleared.");
+  me = { ...DEFAULT }; going = {}; fresh = []; board = null; looks(); hideSheet(); step = 0; go("start"); say("Cleared.");
 }
 function edit() {
   const s = STEPS[step] || STEPS[0];
@@ -337,31 +355,45 @@ function sections(list) {
   return out;
 }
 const cards = (list, o) => h("div", { className: "cards" }, list.map(e => card(e, o)));
+/// The notices for this visit: best matches first, with a mix of activities and places. Kept until Home is opened afresh, so nothing jumps when one is saved.
+function pickBoard(ahead) {
+  const pool = once(ahead.filter(e => !going[e.id])).map(x => x.e), out = [], kinds = {}, spots = {}, titles = new Set(Object.values(going).map(e => e.title)), isNew = new Set(fresh.map(e => e.id));
+  const worth = e => score(e) + (e.start ? 1 : 0) - (D(e.date) - D(data.today)) / 864e5 / 10 - (/^Christmas/.test(e.checkNote || "") ? 3 : 0) + (isNew.has(e.id) ? 2 : 0) - 1.5 * (kinds[e.likes[0]] || 0) - (spots[e.venue] || 0) - (titles.has(e.title) ? 6 : 0);
+  while (out.length < 24 && pool.length) {
+    let top = 0; for (let i = 1; i < pool.length; i++) if (worth(pool[i]) > worth(pool[top])) top = i;
+    const [e] = pool.splice(top, 1); out.push(e.id); titles.add(e.title); kinds[e.likes[0]] = (kinds[e.likes[0]] || 0) + 1; spots[e.venue] = (spots[e.venue] || 0) + 1;
+  }
+  return out;
+}
 function home() {
   const end = add(data.today, 6), hour = +new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).slice(0, 2);
   const mine = Object.values(going).filter(e => !over(e)).sort(byTime), ahead = data.events.filter(e => matches(e)), all = ahead.filter(e => e.date <= end);
   const personal = me.likes.length || me.needs.length || me.days.length || me.parts.length || me.districts.length;
-  // One suggestion is easier to act on than a list. Something with a set time comes first.
-  const best = personal && all.filter(e => !going[e.id]).sort((a, b) => score(b) - score(a) || !a.start - !b.start || byTime(a, b))[0], used = new Set([...mine.map(same), best && same(best)]);
-  const rows = me.likes.filter(l => LIKES[l]).map(l => { const list = once(ahead.filter(e => e.likes.includes(l) && !used.has(same(e)))), top = list.slice(0, 2); top.forEach(x => used.add(same(x.e))); return { l, top }; }).filter(r => r.top.length).slice(0, 3);
+  const jump = innerWidth < 700 ? 4 : 6; board ??= pickBoard(ahead); boardSize ||= jump;
+  const notices = board.map(eventById).filter(e => e && !over(e));
   const days = Array.from({ length: 7 }, (_, i) => add(data.today, i)), on = d => all.filter(e => e.date === d);
   if (!homeDay || homeDay < data.today) homeDay = days.find(d => on(d).length) || data.today;
   const today = on(homeDay).sort((a, b) => score(b) - score(a)), some = today.slice(0, 4).sort(byTime);
-  const seeLikes = l => () => { find = { q: "", when: "", day: "", price: "", need: "", like: l, mine: true }; shown = 20; asMap = false; go("find"); };
-  return [h("section", { className: "hero" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "wrap" }, h("div", { className: "panel" },
-      h("div", { className: "hello" }, avatar(), h("h1", null, `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}${me.name ? ", " + me.name : ""}`)),
-      mine.length ? [h("p", null, "Your next plan"), h("button", { className: "plan", "data-key": "plan", onclick: () => details(mine[0]) }, tile(mine[0].likes[0]), h("span", null, h("b", null, mine[0].title), h("small", null, `${dayShort(mine[0].date)}, ${times(mine[0])}`)), icon("next")), mine.length > 1 ? h("button", { className: "plain", onclick: () => go("calendar") }, `See all ${mine.length} plans`) : null]
-        : personal ? h("p", null, all.length ? `We found ${count(all.length, "event")} for you this week.` : "Nothing fits your profile this week. Try adding more days or areas.")
-        : [h("p", null, "Tell us a little about yourself and this page will fill with things that suit you."), h("button", { className: "main", onclick: () => go("start") }, "Set up my profile")]))),
-    h("div", { className: "wrap page" }, personal ? aboutMe() : null,
-      fresh.length ? h("section", { className: "fresh" }, h("h2", null, fresh.length === 1 ? "New for you" : `${fresh.length} new events for you`), cards(fresh.slice(0, 2), { day: true }), h("button", { onclick: () => { fresh = []; draw(); } }, "I've seen these")) : null,
-      best ? [h("h2", null, me.name ? `Our pick for you, ${me.name}` : "Our pick for you"), h("div", { className: "cards one" }, card(best, { day: true, top: true }))] : null,
-      rows.map(({ l, top }) => [h("div", { className: "because" }, h("h2", null, h("small", null, "Because you enjoy"), LIKES[l][0]), h("button", { className: "plain", "aria-label": `See all ${LIKES[l][0].toLowerCase()}`, onclick: seeLikes(l) }, "See all")), h("div", { className: "cards" }, top.map(({ e, more }) => card(e, { day: true, more })))]),
-      h("h2", null, personal ? "Your week" : "What's on this week"),
-      h("div", { className: "strip", role: "group", "aria-label": "Choose a day" }, days.map(d => { const n = on(d).length; return h("button", { "data-key": "day" + d, "aria-pressed": String(d === homeDay), "aria-label": `${longDay(d)}, ${count(n, "event")}`, onclick: () => { homeDay = d; const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); refocus("day" + d); } }, h("small", null, fmt(d, { weekday: "short" })), h("b", null, D(d).getUTCDate()), h("i", null, n || "–")); })),
-      h("h3", { className: "dayname" }, dayName(homeDay)),
-      some.length ? cards(some) : h("p", { className: "box" }, "Nothing that suits you is listed for this day."),
-      today.length > some.length ? h("div", { className: "row" }, h("button", { onclick: () => { picked = homeDay; month = homeDay.slice(0, 7); go("calendar"); } }, `See all ${today.length} on this day`)) : null)];
+  const hello = `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}`;
+  return [h("div", { className: "wrap page homepage" },
+    h("section", { className: "cover" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "who" }, avatar(),
+      h("div", null, h("h1", null, me.name || hello), h("p", null, personal ? `${me.name ? hello + ". " : ""}${all.length ? `${count(all.length, "event")} for you this week.` : "Nothing fits your profile this week. Try adding more days or areas."}` : "Tell us a little about yourself and this page will fill with things that suit you.")),
+      h("button", { className: personal ? "" : "main", onclick: () => go(personal ? "profile" : "start") }, personal ? "Edit my profile" : "Set up my profile"))),
+    h("div", { className: "wall" },
+      h("div", { className: "aside" },
+        personal ? h("section", { className: "panelbox me" }, h("h2", null, "About me"), aboutMe()) : null,
+        h("section", { className: "panelbox plans" + (mine.length ? "" : " none") }, h("h2", null, "My plans"),
+          mine.length ? [h("ul", null, mine.slice(0, 3).map(e => h("li", { className: "k-" + e.likes[0] }, dateBlock(e), h("div", null, titleLink(e), h("small", null, h("span", { className: "hide" }, longDay(e.date) + ", "), times(e)))))), h("button", { className: "plain", onclick: () => go("calendar") }, mine.length > 3 ? `See all ${mine.length} in my calendar` : "Open my calendar")]
+            : h("p", null, "Nothing yet. Choose “I'd like to go” on a notice and it will appear here."))),
+      h("div", { className: "stream" },
+        h("section", null, h("div", { className: "headline" }, h("div", null, h("h2", null, "Might interest you"), h("p", { className: "meta" }, fresh.length ? `${count(fresh.length, "new event")} since your last visit` : personal ? "Picked from your profile" : "A mix of what is on")), h("button", { className: "plain", onclick: () => { find = { q: "", when: "", day: "", price: "", need: "", like: "", mine: true }; shown = 20; asMap = false; go("find"); } }, "See all")),
+          notices.length ? h("div", { className: "board" }, notices.slice(0, boardSize).map(notice)) : h("p", { className: "box" }, "No notices match your profile yet."),
+          notices.length > boardSize ? h("div", { className: "row" }, h("button", { "data-key": "morenotices", onclick: () => { const next = notices[boardSize]; boardSize += jump; const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); refocus("open" + next.id); } }, "Show more notices")) : null),
+        h("section", { className: "panelbox" }, h("h2", null, "Upcoming"),
+          h("div", { className: "strip", role: "group", "aria-label": "Choose a day" }, days.map(d => { const n = on(d).length; return h("button", { "data-key": "day" + d, "aria-pressed": String(d === homeDay), "aria-label": `${longDay(d)}, ${count(n, "event")}`, onclick: () => { homeDay = d; const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); refocus("day" + d); } }, h("small", null, fmt(d, { weekday: "short" })), h("b", null, D(d).getUTCDate()), h("i", null, n || "–")); })),
+          h("h3", { className: "dayname" }, dayName(homeDay)),
+          some.length ? cards(some) : h("p", { className: "box" }, "Nothing that suits you is listed for this day."),
+          today.length > some.length ? h("div", { className: "row" }, h("button", { onclick: () => { picked = homeDay; month = homeDay.slice(0, 7); go("calendar"); } }, `See all ${today.length} on this day`)) : null))))];
 }
 function pick(id, label, value, opts, change) {
   return h("div", { className: "field" }, h("label", { for: id }, label), h("select", { id, onchange: e => change(e.target.value) }, opts.map(([v, t]) => h("option", { value: v, selected: v === value }, t))));
@@ -399,7 +431,7 @@ function finder() {
     h("div", { id: "results" }, results()))];
 }
 // ---------- Map ----------
-let mapEvents = [], picks = [];
+let mapEvents = [], picks = [], lastPicks = [];
 function places(list) {
   const by = new Map();
   for (const e of list) { if (e.lat == null) continue; const k = e.lat.toFixed(4) + e.lng.toFixed(4); if (!by.has(k)) by.set(k, { lat: e.lat, lng: e.lng, name: e.venue || e.address || e.title, events: [] }); by.get(k).events.push(e); }
@@ -424,7 +456,10 @@ function pickPlace(chosen, stay) {
 }
 function startMap() {
   const el = document.getElementById("map"); if (!el) { map = null; return; }
+  if (view === "event") { makeMap(el, places([eventById(current)]), null, () => {}, () => {}).start(); map = null; return; }
   map = makeMap(el, places(mapEvents), mapAt, pickPlace, at => mapAt = at); map.start();
+  // Coming back from an event, or saving one, keeps the same venue open beside the map.
+  const again = places(mapEvents).filter(p => lastPicks.some(o => o.lat === p.lat && o.lng === p.lng)); if (again.length) pickPlace(again, true);
 }
 function calendar() {
   month ??= data.today.slice(0, 7); picked ??= data.today;
@@ -479,14 +514,16 @@ async function poll() {
 
 // ---------- Frame ----------
 function looks() { document.documentElement.dataset.size = me.size; document.documentElement.dataset.look = me.look; }
-const VIEWS = { home, find: finder, calendar, profile, start, edit };
+const VIEWS = { home, find: finder, calendar, profile, start, edit, event: eventPage };
+const TITLES = { find: "Find events", calendar: "Calendar", profile: "My profile" };
 function draw() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   document.body.dataset.view = view;
   main.replaceChildren(...VIEWS[view]().flat(9).filter(Boolean));
   startMap(); tally();
-  document.querySelectorAll("nav button").forEach(b => b.dataset.view === (view === "edit" ? "profile" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  document.querySelector("nav [data-view=profile] .face").replaceChildren(avatar());
+  const title = view === "event" ? eventById(current)?.title : TITLES[view]; document.title = (title ? title + " · " : "") + "Come Along";
+  document.querySelectorAll("header [data-view]").forEach(b => b.dataset.view === (view === "edit" ? "profile" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  document.getElementById("me").replaceChildren(h("span", null, me.name || "My profile"), avatar());
   document.getElementById("place").textContent = data.regionName;
   const bad = data.sources.filter(s => !s.ok);
   document.getElementById("foot").replaceChildren(
@@ -497,14 +534,24 @@ function draw() {
     h("p", null, "Listings from: ", data.sources.map((s, i) => [i ? ", " : "", h("a", { href: safe(s.url), target: "_blank", rel: "noopener noreferrer" }, s.name)]).flat(), ".")));
 }
 function toTop() { scrollTo({ top: 0, behavior: "instant" }); main.focus({ preventScroll: true }); }
-function go(v) { if (v === "start") step = 0; view = v; history.pushState({ v, step }, "", "#" + v); draw(); toTop(); }
+// Remember the place on this page, so Back returns to the same spot.
+const keepPlace = () => history.replaceState({ ...history.state, y: scrollY, key: document.activeElement?.dataset.key }, "");
+function go(v) { keepPlace(); statusBox.textContent = ""; if (v === "start") step = 0; if (v === "home") { board = null; boardSize = 0; } if (v !== "event") lastPicks = []; view = v; history.pushState({ v, step, id: current, inside: true }, "", "#" + (v === "event" ? "event/" + current : v)); draw(); toTop(); }
+function openEvent(e) { if (view === "find") lastPicks = picks; current = e.id; go("event"); }
+/// Reads the address, for links opened in a new tab or sent by a friend.
+function fromHash() {
+  const at = location.hash.slice(1), id = at.match(/^event\/(\w+)$/)?.[1];
+  return id ? { v: "event", id } : { v: ["find", "calendar", "profile"].includes(at) ? at : "home" };
+}
+history.scrollRestoration = "manual";
 addEventListener("popstate", e => {
-  if (!data) return; const s = e.state || { v: "home", step: 0 };
+  if (!data) return; const s = e.state || fromHash(); if (!e.state) history.replaceState(s, "");
   if (sheet.open) { hideSheet(); if (s.v === view) return; }
   if (s.sheet) return history.back(); // a closed sheet is not a place to go back to
-  view = VIEWS[s.v] ? s.v : "home"; step = s.step || 0; draw(); toTop();
+  view = VIEWS[s.v] ? s.v : "home"; step = s.step || 0; if (s.id) current = s.id; draw();
+  if (s.y == null) toTop(); else { if (!refocus(s.key)) main.focus({ preventScroll: true }); scrollTo({ top: s.y, behavior: "instant" }); }
 });
-document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+document.querySelectorAll("header [data-view]").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
 
 (async () => {
   looks();
@@ -514,8 +561,8 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
     if (!regions.some(r => r.id === me.region)) me.region = regions[0].id;
     while (!await getData()) { main.textContent = "Gathering events for the first time. This takes about a minute."; await new Promise(r => setTimeout(r, 3000)); }
     // New people, and anyone with a profile from before these questions existed, start with the profile.
-    const at = location.hash.slice(1); view = !me.v || (!me.set && !me.met) ? "start" : ["find", "calendar", "profile"].includes(at) ? at : "home";
-    history.replaceState({ v: view, step: 0 }, "", "#" + view);
+    const at = fromHash(); view = at.v === "event" ? "event" : !me.v || (!me.set && !me.met) ? "start" : at.v; current = at.id || null;
+    history.replaceState({ v: view, step: 0, id: current }, "", view === "event" ? location.hash : "#" + view);
     seen(); remind(); draw(); setInterval(poll, 15 * 60 * 1000);
   } catch (x) { console.error(x); main.textContent = "Sorry, the events could not be loaded. Please check your connection, then refresh this page."; }
 })();
