@@ -34,7 +34,7 @@ const ICONS = {
   other: "M12 4l2.300 5 5.700.600-4.200 3.800 1.200 5.600-5-2.900L7 19l1.200-5.600L4 9.600 9.700 9z",
   wheel: "M10 5.500a1.500 1.500 0 1 1-.01 0M10 9v5h5l2 5M10 11h4M7.500 12a4.500 4.500 0 1 0 6 6", seat: "M7 4v9h9v7M7 13v7M7 9h7", hands: "M8 13V6a1.500 1.500 0 0 1 3 0v5M11 6V4.500a1.500 1.500 0 0 1 3 0V11M14 6.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7S7 19 5 14.500c-.6-1.500 1.500-2.500 3 0",
   ear: "M7 10a5 5 0 0 1 10 0c0 4-4 4-4 7a3 3 0 0 1-5 2M10 10a2 2 0 0 1 4 0", eye: "M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM14.500 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", mind: "M9 20v-3H7v-3l-2-1 2-3c0-4 3-6 6-6s6 2.500 6 6c0 3-2 4-2 6v4M11 9a2 2 0 1 1 2 2v1.500", leaf: "M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8",
-  pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
+  ask: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM14.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", clock: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l3 2", coin: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM14.500 9.500c-1-2-4-1.500-4 .5v6H9.500h5M9 12.500h4", tick: "M5 13l4 4L19 7", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", filter: "M4 7h16M7 12h10M10 17h4", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"
 };
 
 // Everything personal stays in this browser. Nothing here is ever sent to the server.
@@ -124,38 +124,56 @@ const status = (e, n) => e.access[n]?.status || "ask";
 const cost = e => e.price === "free" ? (e.priceText || "Free") : e.priceText || "Price not listed";
 const tile = k => h("span", { className: "tile k-" + k }, icon(k));
 const place = e => [e.venue, e.address && !e.address.toLowerCase().startsWith((e.venue || "?").toLowerCase()) ? e.address : e.venue ? e.address.slice(e.venue.length).replace(/^[\s,]+/, "") : e.address].filter(Boolean).join(", ");
-const only = e => e.for ? h("span", { className: "tag plain" }, e.for === "woman" ? "For women" : "For men") : null;
-const chips = e => me.needs.map(n => h("span", { className: "tag " + status(e, n) }, `${NEEDS[n][1]}: ${WORDS[status(e, n)].toLowerCase()}`));
-function goBtn(e, big) {
-  const on = !!going[e.id];
-  return h("button", { className: "go" + (on ? " on" : "") + (big ? " main" : ""), "data-key": (big ? "big" : "go") + e.id, "aria-pressed": String(on), "aria-label": `I'd like to go to ${e.title}`, onclick: () => toggle(e) }, icon(on ? "tick" : "plus"), h("span", null, on ? "Going" : big ? "I'd like to go" : "I'll go"));
+// One line for access on a card. The least certain answer decides it, so it never promises too much.
+function access(e) {
+  const of = s => me.needs.filter(n => status(e, n) === s).map(n => NEEDS[n][1].toLowerCase()).join(", ");
+  for (const [s, ic, say] of [["no", "close", "Not suited: "], ["ask", "ask", "Ask about: "], ["likely", "tick", "Probably suits: "], ["yes", "tick", "Suits: "]]) if (of(s)) return h("p", { className: "suits " + s }, icon(ic), h("span", null, say + of(s)));
+  return null;
 }
+/// A weekly group is one thing to do, so show it once with its next date.
+const same = e => (e.title + "|" + (e.venue || e.address)).toLowerCase();
+function once(list) {
+  const by = new Map(); for (const e of list) by.has(same(e)) ? by.get(same(e)).push(e) : by.set(same(e), [e]);
+  return [...by.values()].map(l => ({ e: l[0], more: l.length - 1 }));
+}
+function goBtn(e) {
+  const on = !!going[e.id];
+  return h("button", { className: "go main big" + (on ? " on" : ""), "data-key": "go" + e.id, "aria-pressed": String(on), onclick: () => toggle(e) }, icon(on ? "tick" : "plus"), on ? "You are going" : "I'd like to go");
+}
+// Name first, then when, then where. Everything else is one tap away.
 function card(e, opts = {}) {
-  return h("article", { className: "card" + (going[e.id] ? " going" : "") }, tile(e.likes[0]),
+  const on = going[e.id], when = e.date ? (opts.day ? dayShort(e.date) + ", " : "") + times(e) : e.pattern || "Ask for dates";
+  return h("article", { className: "card" + (on ? " going" : "") + (opts.top ? " feature k-" + e.likes[0] : "") }, tile(e.likes[0]),
     h("div", { className: "body" },
-      h("p", { className: "when" }, e.date ? (opts.day ? dayShort(e.date) + ", " : "") + times(e) : e.pattern || "Ask for dates"),
       h("h3", null, h("button", { className: "open", "data-key": "open" + e.id, onclick: () => details(e) }, e.title)),
-      h("p", { className: "meta" }, e.online ? "Online" : e.venue || e.address || "See the organiser's page"),
-      opts.more ? h("p", { className: "meta" }, `Also on ${count(opts.more, "more date")}`) : null,
-      h("div", { className: "chips" }, h("span", { className: "tag plain" }, cost(e)), only(e), chips(e))),
-    e.date ? goBtn(e) : null);
+      h("p", { className: "when" }, when, opts.more ? h("span", null, `Also on ${count(opts.more, "more date")}`) : null),
+      h("p", { className: "meta" }, [e.online ? "Online" : e.venue || e.address || "Ask where", e.price === "free" ? "Free" : e.price === "paid" ? e.priceText || "Paid" : null, e.for && (e.for === "woman" ? "For women" : "For men")].filter(Boolean).join(" · ")),
+      opts.top && e.summary && h("p", { className: "about" }, e.summary),
+      access(e), on ? h("p", { className: "suits mine" }, icon("tick"), "You are going") : null),
+    h("span", { className: "more" }, icon("next")));
 }
 const dayShort = s => s === data.today ? "Today" : s === add(data.today, 1) ? "Tomorrow" : fmt(s, { weekday: "short", day: "numeric", month: "short" });
 function details(e) { showSheet(() => detailView(e)); opened = e; }
 function detailView(e) {
-  const url = safe(e.url), needs = [...me.needs, ...Object.keys(NEEDS).filter(n => !me.needs.includes(n))];
-  const line = (i, ...t) => h("li", null, icon(i), h("span", null, t));
-  return [h("div", { className: "sheethead k-" + e.likes[0] }, closeBtn(), h("span", { className: "tile k-" + e.likes[0] }, icon(e.likes[0])), h("h2", { id: "sheet-title" }, e.title), h("div", { className: "chips" }, only(e))),
+  const url = safe(e.url), rest = Object.keys(NEEDS).filter(n => !me.needs.includes(n));
+  const fact = (i, label, big, small) => h("li", null, icon(i), h("div", null, h("small", null, label), h("b", null, big), small && h("p", null, small)));
+  const rows = list => h("ul", { className: "access" }, list.map(n => h("li", null, icon(NEEDS[n][2]), h("div", null, h("b", null, NEEDS[n][1]), h("p", null, e.access[n]?.why || "")), h("span", { className: "tag " + status(e, n) }, WORDS[status(e, n)]))));
+  const fold = (title, ...o) => h("details", null, h("summary", null, title, icon("next")), h("div", null, o));
+  const dates = e.date ? data.events.filter(x => x.id !== e.id && same(x) === same(e) && !over(x)).slice(0, 8) : [];
+  const where = place(e), name = e.venue && where.startsWith(e.venue) ? e.venue : "";
+  return [h("div", { className: "sheethead k-" + e.likes[0] }, closeBtn(), tile(e.likes[0]), h("h2", { id: "sheet-title" }, e.title), e.for ? h("p", null, e.for === "woman" ? "For women" : "For men") : null),
     h("div", { className: "sheetbody" },
-      h("ul", { className: "facts" }, line("clock", h("b", null, e.date ? longDay(e.date) : e.pattern || "Dates not published"), e.date ? h("br") : "", e.date ? times(e) : ""), line("pin", e.online ? "Online" : place(e) || "See the organiser's page for where"), line("coin", cost(e))),
+      h("ul", { className: "facts" }, fact("clock", "When", e.date ? longDay(e.date) : e.pattern || "Dates not published", e.date ? times(e) : null),
+        fact("pin", "Where", e.online ? "Online" : name || where || "See the organiser's page", name ? where.slice(name.length).replace(/^[\s,]+/, "") : null), fact("coin", "Cost", cost(e))),
       e.checkNote && h("p", { className: "note" }, e.checkNote),
-      h("div", { className: "row" }, e.date && goBtn(e, true), e.phone && h("a", { className: "btn", href: "tel:" + e.phone.replace(/\s/g, "") }, "Ring " + e.phone), url && h("a", { className: "btn", href: url, target: "_blank", rel: "noopener noreferrer" }, "Organiser's page")),
-      e.summary && h("p", null, e.summary),
+      e.date && goBtn(e), h("div", { className: "pair" }, e.phone && h("a", { className: "btn", href: "tel:" + e.phone.replace(/\s/g, "") }, "Ring " + e.phone), url && h("a", { className: "btn", href: url, target: "_blank", rel: "noopener noreferrer" }, "Organiser's page")),
+      e.summary && [h("h3", null, "About"), h("p", null, e.summary)],
       me.company === "own" ? h("p", { className: "tip" }, "Going on your own? Ring first and ask if someone can look out for you when you arrive.") : me.company === "carer" ? h("p", { className: "tip" }, "Ask the organiser if your carer or support worker can come free.") : null,
-      h("h3", null, "Access"),
-      h("ul", { className: "access" }, needs.map(n => h("li", null, icon(NEEDS[n][2]), h("div", null, h("b", null, NEEDS[n][1]), h("p", null, e.access[n]?.why || "")), h("span", { className: "tag " + status(e, n) }, WORDS[status(e, n)])))),
-      h("p", { className: "meta" }, "“Yes” comes from the organiser. “Probably” is our guess from the type of event. Please check before you travel."),
-      h("div", { className: "row" }, h("button", { onclick: () => invite(e) }, "Invite a friend"), "speechSynthesis" in window && h("button", { onclick: () => read(e) }, "Read aloud"), e.date && h("button", { onclick: () => ics(e) }, "Add to phone calendar")),
+      me.needs.length ? [h("h3", null, "Access for you"), rows(me.needs)] : null,
+      h("p", { className: "meta" }, "“Yes” comes from the organiser. “Probably” is our guess. Please check before you travel."),
+      h("div", { className: "folds" }, fold(me.needs.length ? "Other access details" : "Access details", rows(rest)),
+        dates.length ? fold("Other dates", h("div", { className: "dates" }, dates.map(x => h("button", { onclick: () => details(x) }, dayShort(x.date))))) : null,
+        fold("Share, listen or add to your phone", h("div", { className: "row" }, h("button", { onclick: () => invite(e) }, "Invite a friend"), "speechSynthesis" in window && h("button", { onclick: () => read(e) }, "Read aloud"), e.date && h("button", { onclick: () => ics(e) }, "Add to phone calendar")))),
       h("p", { className: "meta" }, "Listed by " + e.sourceName))];
 }
 
@@ -266,7 +284,8 @@ function finish() { me.set = me.set || step > 0; me.v = 1; me.met = true; save("
 function profile() {
   const first = me.name || "Your profile";
   return [h("div", { className: "wrap page" }, h("section", { className: "idcard" }, h("span", { className: "avatar", "aria-hidden": "true" }, me.name ? [...me.name][0].toUpperCase() : icon("support")), h("div", null, h("h1", null, first), h("p", null, `${count(weekCount(), "event")} suit you this week. You are going to ${Object.values(going).filter(e => !over(e)).length}.`))),
-    h("ul", { className: "settings" }, STEPS.map((s, i) => h("li", null, h("button", { "data-key": "edit" + s.key, onclick: () => { step = i; go("edit"); } }, h("span", null, h("b", null, s.title), h("small", null, s.now())), icon("next"))))),
+    [["About me", ["about", "needs", "likes"]], ["My outings", ["when", "getting", "show"]], ["This device", ["looks"]]].map(([title, keys]) => [h("h2", null, title), h("ul", { className: "settings" }, keys.map(k => { const i = STEPS.findIndex(s => s.key === k), s = STEPS[i];
+      return h("li", null, h("button", { "data-key": "edit" + k, onclick: () => { step = i; go("edit"); } }, h("span", null, h("b", null, s.title), h("small", null, s.now())), icon("next"))); }))]),
     h("p", { className: "private" }, icon("lock"), "Your profile and calendar stay on this device. We never see them."),
     h("div", { className: "row" }, h("button", { onclick: () => showSheet(() => [h("div", { className: "sheetbody ask" }, h("h2", { id: "sheet-title" }, "Clear everything?"), h("p", null, "This removes your profile and the events in your calendar from this device. It cannot be undone."),
       h("div", { className: "row" }, h("button", { className: "main", onclick: () => history.back() }, "Keep them"), h("button", { onclick: wipe }, "Clear everything")))]) }, "Clear everything")))];
@@ -282,31 +301,32 @@ function edit() {
 }
 
 // ---------- Screens ----------
-function byDay(list) {
-  const out = []; let last, box;
-  for (const e of list) { if (e.date !== last) out.push(h("h2", null, dayName(last = e.date)), box = h("div", { className: "cards" })); box.append(card(e)); }
+function sections(list) {
+  const end = add(data.today, 6), name = e => e.date === data.today ? "Today" : e.date === add(data.today, 1) ? "Tomorrow" : e.date <= end ? "Later this week" : "Coming up", out = []; let last, box;
+  for (const { e, more } of list) { if (name(e) !== last) out.push(h("h2", null, last = name(e)), box = h("div", { className: "cards" })); box.append(card(e, { day: !["Today", "Tomorrow"].includes(last), more })); }
   return out;
 }
 const cards = (list, o) => h("div", { className: "cards" }, list.map(e => card(e, o)));
 function home() {
   const end = add(data.today, 6), hour = +new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).slice(0, 2);
   const mine = Object.values(going).filter(e => !over(e)).sort(byTime), all = data.events.filter(e => e.date <= end && matches(e));
-  const used = new Set(), picks = all.filter(e => !going[e.id]).sort((a, b) => score(b) - score(a) || byTime(a, b)).filter(e => !used.has(e.title) && used.add(e.title)).slice(0, 4).sort(byTime);
+  // One suggestion is easier to act on than a list. Something with a set time comes first.
+  const best = all.filter(e => !going[e.id]).sort((a, b) => score(b) - score(a) || !a.start - !b.start || byTime(a, b))[0];
   const days = Array.from({ length: 7 }, (_, i) => add(data.today, i)), on = d => all.filter(e => e.date === d);
   if (!homeDay || homeDay < data.today) homeDay = days.find(d => on(d).length) || data.today;
-  const today = on(homeDay).sort((a, b) => score(b) - score(a)), some = today.slice(0, 6).sort(byTime);
+  const today = on(homeDay).sort((a, b) => score(b) - score(a)), some = today.slice(0, 4).sort(byTime);
   return [h("section", { className: "hero" }, h("img", { className: "scene", src: "hills.svg", alt: "" }), h("div", { className: "wrap" }, h("div", { className: "panel" },
       h("h1", null, `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}${me.name ? ", " + me.name : ""}`),
       mine.length ? [h("p", null, "Your next plan"), h("button", { className: "plan", "data-key": "plan", onclick: () => details(mine[0]) }, tile(mine[0].likes[0]), h("span", null, h("b", null, mine[0].title), h("small", null, `${dayShort(mine[0].date)}, ${times(mine[0])}`)), icon("next")), mine.length > 1 ? h("button", { className: "plain", onclick: () => go("calendar") }, `See all ${mine.length} plans`) : null]
         : [h("p", null, all.length ? `There ${all.length === 1 ? "is" : "are"} ${count(all.length, "event")} that ${all.length === 1 ? "suits" : "suit"} you this week.` : "Nothing matches your profile this week."), h("button", { className: "main", onclick: () => go(me.set ? "find" : "start") }, me.set ? "Find something to do" : "Set up my profile")]))),
     h("div", { className: "wrap page" },
       fresh.length ? h("section", { className: "fresh" }, h("h2", null, fresh.length === 1 ? "1 new event suits you" : `${fresh.length} new events suit you`), cards(fresh.slice(0, 3), { day: true }), h("button", { onclick: () => { fresh = []; draw(); } }, "I've seen these")) : null,
-      picks.length && me.set ? [h("h2", null, "Picked for you"), cards(picks, { day: true })] : null,
-      h("h2", null, "Your week"),
+      best && me.set ? [h("h2", null, "Best match for you"), h("div", { className: "cards one" }, card(best, { day: true, top: true }))] : null,
+      h("h2", null, "What's on this week"),
       h("div", { className: "strip", role: "group", "aria-label": "Choose a day" }, days.map(d => { const n = on(d).length; return h("button", { "data-key": "day" + d, "aria-pressed": String(d === homeDay), "aria-label": `${longDay(d)}, ${count(n, "event")}`, onclick: () => { homeDay = d; const y = scrollY; draw(); scrollTo({ top: y, behavior: "instant" }); refocus("day" + d); } }, h("small", null, fmt(d, { weekday: "short" })), h("b", null, D(d).getUTCDate()), h("i", null, n || "–")); })),
       h("h3", { className: "dayname" }, dayName(homeDay)),
       some.length ? cards(some) : h("p", { className: "box" }, "Nothing that suits you is listed for this day. Try another day, or change your profile."),
-      h("div", { className: "row" }, today.length > some.length ? h("button", { onclick: () => { picked = homeDay; month = homeDay.slice(0, 7); go("calendar"); } }, `See all ${today.length} on this day`) : null, h("button", { className: "main", onclick: () => go("find") }, "Find more events")))];
+      today.length > some.length ? h("div", { className: "row" }, h("button", { onclick: () => { picked = homeDay; month = homeDay.slice(0, 7); go("calendar"); } }, `See all ${today.length} on this day`)) : null)];
 }
 function pick(id, label, value, opts, change) {
   return h("div", { className: "field" }, h("label", { for: id }, label), h("select", { id, onchange: e => change(e.target.value) }, opts.map(([v, t]) => h("option", { value: v, selected: v === value }, t))));
@@ -318,13 +338,13 @@ function findList() {
   return { dated: data.events.filter(e => ok(e) && e.date <= until && (!find.day || String(D(e.date).getUTCDay()) === find.day)), groups: data.groups.filter(ok) };
 }
 function results() {
-  const { dated, groups } = findList(), n = dated.length;
+  const { dated, groups } = findList(), things = once(dated), n = things.length;
   const flip = v => () => { if (asMap === v) return; asMap = v; refreshFind(); document.querySelector(".switch [aria-pressed=true]").focus(); };
-  const bar = h("div", { className: "bar" }, h("p", { role: "status" }, h("b", null, count(n, "event"))),
+  const bar = h("div", { className: "bar" }, h("p", { role: "status" }, h("b", null, count(n, "thing") + " to do")),
     h("div", { className: "switch", role: "group", "aria-label": "Show events as" }, h("button", { "aria-pressed": String(!asMap), onclick: flip(false) }, "List"), h("button", { "aria-pressed": String(asMap), onclick: flip(true) }, "Map")));
   if (asMap) return [bar, mapView(dated)];
-  return [bar, n ? byDay(dated.slice(0, shown)) : h("p", { className: "box" }, "Nothing matches. Try fewer filters, or choose “Show everything” under Suitable for."),
-    dated.length > shown ? h("div", { className: "row" }, h("button", { className: "main", onclick: () => { shown += 20; refreshFind(); } }, "Show more events")) : null,
+  return [bar, n ? sections(things.slice(0, shown)) : h("p", { className: "box" }, "Nothing matches. Try fewer filters, or choose “Show everything” under Suitable for."),
+    things.length > shown ? h("div", { className: "row" }, h("button", { className: "main", onclick: () => { shown += 20; refreshFind(); } }, "Show more events")) : null,
     groups.length ? [h("h2", null, "Regular groups to ask about"), h("p", null, "These are real groups, but they do not publish their dates."), cards(groups)] : null];
 }
 function refreshFind() { document.getElementById("results").replaceChildren(...results().flat(9).filter(Boolean)); startMap(); }
@@ -433,9 +453,11 @@ function draw() {
   document.getElementById("place").textContent = data.regionName;
   const bad = data.sources.filter(s => !s.ok);
   document.getElementById("foot").replaceChildren(
-    h("p", null, `Events last gathered ${new Date(data.updated).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}. Details can change, so please check with the organiser.`),
+    h("p", null, "Details can change, so please check with the organiser before you go."),
+    h("details", null, h("summary", null, "Where these events come from", icon("next")),
+      h("p", null, `Events last gathered ${new Date(data.updated).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}.`),
     bad.length ? h("p", null, `We could not reach ${bad.map(s => s.name).join(", ")} last time, so those listings may be out of date.`) : "",
-    h("p", null, "Listings from: ", data.sources.map((s, i) => [i ? ", " : "", h("a", { href: safe(s.url), target: "_blank", rel: "noopener noreferrer" }, s.name)]).flat(), "."));
+    h("p", null, "Listings from: ", data.sources.map((s, i) => [i ? ", " : "", h("a", { href: safe(s.url), target: "_blank", rel: "noopener noreferrer" }, s.name)]).flat(), ".")));
 }
 function toTop() { scrollTo({ top: 0, behavior: "instant" }); main.focus({ preventScroll: true }); }
 function go(v) { if (v === "start") step = 0; view = v; history.pushState({ v, step }, "", "#" + v); draw(); toTop(); }
